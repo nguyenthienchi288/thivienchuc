@@ -127,9 +127,9 @@ export function MarbleTrayVisual({ step, onSelectStep, onAdvance }: MarbleTrayVi
               </div>
             </div>
           ) : (
-            <div className="w-full max-w-[1440px] flex flex-col items-center gap-3">
+            <div className="w-full max-w-[1640px] flex flex-col items-center gap-3">
               {/* Fixed-height Top SVG Annotation Strip */}
-              <div className={`w-full grid ${traysGridCols} gap-8 [.mobile-stage_&]:gap-4 min-h-[84px] items-end`}>
+              <div className={`w-full grid ${traysGridCols} gap-6 [.mobile-stage_&]:gap-4 min-h-[84px] items-end`}>
                 {isIntDiv && (
                   <motion.div
                     initial={anim ? { opacity: 0, y: -6 } : false}
@@ -196,7 +196,7 @@ export function MarbleTrayVisual({ step, onSelectStep, onAdvance }: MarbleTrayVi
               </div>
 
               {/* Equal-Size Trays */}
-              <div className={`w-full grid ${traysGridCols} gap-8 [.mobile-stage_&]:gap-4 items-start`}>
+              <div className={`w-full grid ${traysGridCols} gap-6 [.mobile-stage_&]:gap-4 items-start`}>
                 {Array.from({ length: fullTrays }, (_, trayIdx) => {
                   const fullActive = isIntDiv || isFloatDiv;
                   return (
@@ -225,7 +225,7 @@ export function MarbleTrayVisual({ step, onSelectStep, onAdvance }: MarbleTrayVi
                           );
                         })}
                       </div>
-                      <span className="text-[38px] [.mobile-stage_&]:text-[20px] font-extrabold text-[#1D4ED8] leading-none">
+                      <span className="text-[34px] [.mobile-stage_&]:text-[18px] font-extrabold text-[#1D4ED8] leading-none whitespace-nowrap text-center">
                         Khay {trayIdx + 1}
                       </span>
                     </div>
@@ -281,15 +281,15 @@ export function MarbleTrayVisual({ step, onSelectStep, onAdvance }: MarbleTrayVi
                       ))}
                     </div>
 
-                    <div className="flex flex-col items-center gap-1">
+                    <div className="flex flex-col items-center gap-1 overflow-visible">
                       <span
-                        className={`text-[38px] [.mobile-stage_&]:text-[20px] font-extrabold leading-none ${
+                        className={`text-[34px] [.mobile-stage_&]:text-[18px] font-extrabold leading-none whitespace-nowrap text-center ${
                           isMod ? 'text-[#B45309]' : isFloatDiv ? 'text-[#1D4ED8]' : 'text-slate-700'
                         }`}
                       >
                         Khay {totalTrays} ({preset.fracLabel})
                       </span>
-                      <span className="text-[28px] [.mobile-stage_&]:text-[16px] font-bold text-slate-600 leading-none">
+                      <span className="text-[28px] [.mobile-stage_&]:text-[16px] font-bold text-slate-600 leading-none whitespace-nowrap text-center">
                         Trống {emptyInLast} chỗ
                       </span>
                     </div>

@@ -221,11 +221,11 @@ export const DECK_CONFIG = {
       faceLabel: 'MẶT 2',
       sheetTitle: 'Lật sang MẶT 2 — CÁC PHÉP TOÁN CƠ BẢN & ƯU TIÊN',
       sgkRef: 'SGK trang 93–94 | Thang 10đ',
-      sideItems: ['NV 1: /, //, %, **', 'NV 2: Đúng / Sai', 'NV 3: Xâu +, *'],
+      sideItems: ['Câu 1: /, //, %, **', 'Câu 2: Đúng / Sai', 'Câu 3: Xâu +, *'],
       centerItems: [
-        { lead: 'NV 1 (3đ)', lines: ['14/4  |  14//4  |  14%4  |  2**3'], mono: true },
-        { lead: 'NV 2 (4đ)', lines: ['Kiểm tra Đúng / Sai biểu thức & chỉ lỗi'], mono: false },
-        { lead: 'NV 3 (3đ)', lines: ['"" * 20 + "010"  và  "10" + "0" * 5'], mono: true }
+        { lead: 'Câu 1 (3đ)', lines: ['14 / 4  |  14 // 4  |  14 % 4  |  2 ** 3'], mono: true },
+        { lead: 'Câu 2 (4đ)', lines: ['Kiểm tra Đúng / Sai biểu thức & chỉ lỗi'], mono: false },
+        { lead: 'Câu 3 (3đ)', lines: ['"" * 20 + "010"  và  "10" + "0" * 5'], mono: true }
       ]
     } as WorksheetGuideConfig,
     peerCriteria: [
@@ -512,7 +512,7 @@ export const DECK_CONFIG = {
       steps: 4,
       timer: 180,
       label: 'Chuyển công thức',
-      shellSnippets: ['a, b, c = 2, 3, 4', 'kq = (a + b + c) * (a**2 + b**2 - c) / 2', 'kq', 'type(kq)']
+      shellSnippets: ['a, b = 10, 3', 'kq = (a + b) ** 2 + (a - b) * 10', 'kq']
     },
     {
       key: 'time',

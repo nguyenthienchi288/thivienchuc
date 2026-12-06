@@ -99,7 +99,7 @@ export function SlideStage({
 
         {/* Bottom-right page number, step dots & subtle manual HUD Menu trigger */}
         {DECK_CONFIG.showSlideNumber && (
-          <div className="absolute bottom-6 right-20 flex items-center gap-5 pointer-events-none z-10">
+          <div className="absolute bottom-5 right-14 pr-2 flex items-center gap-5 pointer-events-none z-10 whitespace-nowrap">
             {totalSteps > 0 && (
               <div className="flex items-center gap-2.5">
                 {Array.from({ length: totalSteps + 1 }, (_, i) => (

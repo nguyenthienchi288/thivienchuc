@@ -45,7 +45,7 @@ export function Slide19Exercise2Expr({ step, setStep }: SlideProps) {
                 : 'bg-slate-50 border-slate-300 text-slate-800 hover:border-[#1D4ED8]'
             }`}
           >
-            Phần Số học
+            Câu 2: Phần Số học
           </button>
 
           <button
@@ -57,7 +57,7 @@ export function Slide19Exercise2Expr({ step, setStep }: SlideProps) {
                 : 'bg-slate-50 border-slate-300 text-slate-800 hover:border-[#1D4ED8]'
             }`}
           >
-            Phần Xâu
+            Câu 3: Phần Xâu
           </button>
         </div>
       </div>
