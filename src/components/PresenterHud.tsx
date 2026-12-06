@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { DECK_CONFIG } from '../config/deckConfig';
+import { DECK_CONFIG, type ActiveSlideMeta } from '../config/deckConfig';
 
 interface PresenterHudProps {
+  slides: ActiveSlideMeta[];
   currentSlide: number;
   pinned: boolean;
   timerRemaining: number;
@@ -29,6 +30,7 @@ function formatTime(sec: number): string {
 }
 
 export function PresenterHud({
+  slides,
   currentSlide,
   pinned,
   timerRemaining,
@@ -86,8 +88,8 @@ export function PresenterHud({
           onChange={(e) => onSelectSlide(Number(e.target.value))}
           className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-sm font-semibold text-slate-50 max-w-[260px]"
         >
-          {DECK_CONFIG.slides.map((s) => (
-            <option key={s.id} value={s.id}>
+          {slides.map((s) => (
+            <option key={s.key} value={s.id}>
               {s.nav}
             </option>
           ))}

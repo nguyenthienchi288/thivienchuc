@@ -59,11 +59,11 @@ export function Slide19Exercise2Expr({ step }: SlideProps) {
 
           <div className="flex flex-col gap-4">
             <div className="font-mono text-[26px] md:text-[52px] font-bold bg-slate-50 border border-slate-300 border-l-8 border-l-blue-700 rounded-2xl px-8 py-6 text-slate-900">
-              b) &quot;1&quot; + &quot;0&quot; * 5
+              b) &quot;10&quot; + &quot;0&quot; * 5
             </div>
             {step >= 3 && (
               <div className="bg-blue-50 border-l-8 border-blue-700 rounded-r-xl px-8 py-4 font-mono text-[26px] md:text-[50px] font-extrabold text-slate-900">
-                Kết quả: &apos;100000&apos;
+                Kết quả: &apos;1000000&apos;
               </div>
             )}
           </div>

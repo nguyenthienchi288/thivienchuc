@@ -20,15 +20,18 @@ export function Slide13Exercise1Values({ step }: SlideProps) {
           <div className="font-mono text-[26px] md:text-[52px] font-semibold leading-[1.5] bg-slate-50 border border-slate-300 border-l-4 border-l-blue-700 rounded-2xl p-8 whitespace-nowrap overflow-x-auto">
             <div>x = 10</div>
             <div>y = x**2 - 1</div>
-            <div>x = x//2 + y%2</div>
+            <div>x = x / 2 + y</div>
           </div>
 
           <div
-            className={`bg-blue-50 border-l-8 border-blue-700 rounded-r-xl px-7 py-5 font-mono text-[28px] md:text-[54px] font-extrabold text-slate-900 transition-opacity duration-200 ${
+            className={`bg-blue-50 border-l-8 border-blue-700 rounded-r-xl px-7 py-5 font-mono text-[26px] md:text-[50px] font-extrabold text-slate-900 leading-[1.3] transition-opacity duration-200 ${
               step >= 1 ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            x = 6, y = 99
+            <div>y = 99</div>
+            <div>
+              x = 104.0 <span className="font-sans font-bold text-blue-700">(số thực)</span>
+            </div>
           </div>
         </div>
 

@@ -2,10 +2,10 @@ import { motion } from 'framer-motion';
 
 export function Slide23SummaryHomework() {
   const bullets = [
-    { lead: 'Biến & Lệnh gán:', text: 'Tên vùng nhớ; gán Phải sang Trái.' },
-    { lead: 'Tên biến:', text: 'Chữ Anh, số, _; không đầu số; tránh từ khóa.' },
+    { lead: 'Biến & Lệnh gán:', text: 'Tên vùng nhớ; gán từ Phải sang Trái.' },
+    { lead: 'Tên biến:', text: 'Chữ Anh, số, _; không đầu số; phân biệt hoa/thường.' },
     { lead: 'Phép toán:', text: 'Số (+ - * / // % **) và Xâu (+, *).' },
-    { lead: 'Về nhà:', text: 'Viết tệp .py hình tròn; đọc trước Bài 18.' }
+    { lead: 'Về nhà:', text: 'Viết tệp .py đổi giây & hình tròn; đọc Mục 3 – Từ khóa (SGK tr.95).' }
   ];
 
   return (
@@ -20,9 +20,9 @@ export function Slide23SummaryHomework() {
       </h1>
 
       <div className="flex-1 flex flex-col justify-center">
-        <ul className="list-disc pl-12 space-y-8">
+        <ul className="list-disc pl-12 space-y-7">
           {bullets.map((b) => (
-            <li key={b.lead} className="text-[28px] md:text-[52px] font-semibold leading-[1.32] text-slate-800">
+            <li key={b.lead} className="text-[26px] md:text-[50px] font-semibold leading-[1.3] text-slate-800">
               <strong className="text-blue-700">{b.lead}</strong> {b.text}
             </li>
           ))}

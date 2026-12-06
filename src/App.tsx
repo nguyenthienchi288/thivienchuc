@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DECK_CONFIG } from './config/deckConfig';
+import { DECK_CONFIG, getActiveSlides, type SlideKey } from './config/deckConfig';
 import { createSession, runCode, type PySession } from './engine/pyShellEngine';
 import { SlideStage } from './components/SlideStage';
 import { PresenterHud } from './components/PresenterHud';
@@ -10,6 +10,7 @@ import { Slide02Outline } from './slides/Slide02Outline';
 import { Slide03OpeningCode } from './slides/Slide03OpeningCode';
 import { Slide04OpeningCircle } from './slides/Slide04OpeningCircle';
 import { SlideSectionDivider } from './slides/SlideSectionDivider';
+import { SlideWorksheetGuide1 } from './slides/SlideWorksheetGuide1';
 import { Slide06VarConcept } from './slides/Slide06VarConcept';
 import { Slide07RamBox } from './slides/Slide07RamBox';
 import { Slide08AssignBasic } from './slides/Slide08AssignBasic';
@@ -18,6 +19,7 @@ import { Slide10NamingRules } from './slides/Slide10NamingRules';
 import { Slide11KeywordsChecker } from './slides/Slide11KeywordsChecker';
 import { Slide12Exercise1Names } from './slides/Slide12Exercise1Names';
 import { Slide13Exercise1Values } from './slides/Slide13Exercise1Values';
+import { SlideWorksheetGuide2 } from './slides/SlideWorksheetGuide2';
 import { Slide15Marbles } from './slides/Slide15Marbles';
 import { Slide16Operators7 } from './slides/Slide16Operators7';
 import { Slide17Priority } from './slides/Slide17Priority';
@@ -28,13 +30,15 @@ import { Slide21MathMorph } from './slides/Slide21MathMorph';
 import { Slide22TimeConversion } from './slides/Slide22TimeConversion';
 import { Slide23SummaryHomework } from './slides/Slide23SummaryHomework';
 
+const ACTIVE_SLIDES = getActiveSlides();
+
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [currentStep, setCurrentStep] = useState(0);
   const [hudPinned, setHudPinned] = useState(!DECK_CONFIG.autoHideHud);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [timerRemaining, setTimerRemaining] = useState(DECK_CONFIG.slides[0].timer);
+  const [timerRemaining, setTimerRemaining] = useState(ACTIVE_SLIDES[0].timer);
   const [timerRunning, setTimerRunning] = useState(false);
   const [customTimerLabel, setCustomTimerLabel] = useState<string | null>(null);
 
@@ -46,7 +50,7 @@ export default function App() {
   const nextLogIdRef = useRef(1);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const slideMeta = DECK_CONFIG.slides[currentSlide - 1];
+  const slideMeta = ACTIVE_SLIDES[currentSlide - 1];
 
   const playChime = useCallback(
     (doubleTone: boolean) => {
@@ -104,8 +108,8 @@ export default function App() {
   }, [timerRunning, slideMeta, playChime]);
 
   const goToSlide = useCallback((target: number, startStep = 0) => {
-    const clamped = Math.max(1, Math.min(DECK_CONFIG.slides.length, target));
-    const meta = DECK_CONFIG.slides[clamped - 1];
+    const clamped = Math.max(1, Math.min(ACTIVE_SLIDES.length, target));
+    const meta = ACTIVE_SLIDES[clamped - 1];
     setTimerRunning(false);
     setCurrentSlide(clamped);
     setCurrentStep(Math.max(0, Math.min(meta.steps, startStep)));
@@ -113,10 +117,18 @@ export default function App() {
     setCustomTimerLabel(null);
   }, []);
 
+  const goToSlideByKey = useCallback(
+    (key: SlideKey) => {
+      const idx = ACTIVE_SLIDES.findIndex((s) => s.key === key);
+      if (idx >= 0) goToSlide(idx + 1, 0);
+    },
+    [goToSlide]
+  );
+
   const nextStep = useCallback(() => {
     if (currentStep < slideMeta.steps) {
       setCurrentStep((s) => s + 1);
-    } else if (currentSlide < DECK_CONFIG.slides.length) {
+    } else if (currentSlide < ACTIVE_SLIDES.length) {
       goToSlide(currentSlide + 1, 0);
     }
   }, [currentStep, slideMeta.steps, currentSlide, goToSlide]);
@@ -125,7 +137,7 @@ export default function App() {
     if (currentStep > 0) {
       setCurrentStep((s) => s - 1);
     } else if (currentSlide > 1) {
-      const prevMeta = DECK_CONFIG.slides[currentSlide - 2];
+      const prevMeta = ACTIVE_SLIDES[currentSlide - 2];
       goToSlide(currentSlide - 1, prevMeta.steps);
     }
   }, [currentStep, currentSlide, goToSlide]);
@@ -287,31 +299,33 @@ export default function App() {
   };
 
   function renderSlide() {
-    switch (currentSlide) {
-      case 1:  return <Slide01Cover />;
-      case 2:  return <Slide02Outline onJumpSlide={(id) => goToSlide(id, 0)} />;
-      case 3:  return <Slide03OpeningCode {...slideProps} />;
-      case 4:  return <Slide04OpeningCircle {...slideProps} />;
-      case 5:  return <SlideSectionDivider sectionLabel="PHẦN 1" title="BIẾN VÀ LỆNH GÁN" />;
-      case 6:  return <Slide06VarConcept {...slideProps} />;
-      case 7:  return <Slide07RamBox {...slideProps} />;
-      case 8:  return <Slide08AssignBasic {...slideProps} />;
-      case 9:  return <Slide09AssignMultiUpdate {...slideProps} />;
-      case 10: return <Slide10NamingRules {...slideProps} />;
-      case 11: return <Slide11KeywordsChecker {...slideProps} />;
-      case 12: return <Slide12Exercise1Names {...slideProps} />;
-      case 13: return <Slide13Exercise1Values {...slideProps} />;
-      case 14: return <SlideSectionDivider sectionLabel="PHẦN 2" title="PHÉP TOÁN CƠ BẢN" />;
-      case 15: return <Slide15Marbles {...slideProps} />;
-      case 16: return <Slide16Operators7 {...slideProps} />;
-      case 17: return <Slide17Priority {...slideProps} />;
-      case 18: return <Slide18Strings {...slideProps} />;
-      case 19: return <Slide19Exercise2Expr {...slideProps} />;
-      case 20: return <Slide20Quiz {...slideProps} />;
-      case 21: return <Slide21MathMorph {...slideProps} />;
-      case 22: return <Slide22TimeConversion {...slideProps} />;
-      case 23: return <Slide23SummaryHomework />;
-      default: return <Slide01Cover />;
+    switch (slideMeta.key) {
+      case 'cover':          return <Slide01Cover />;
+      case 'outline':        return <Slide02Outline onJumpSlide={goToSlideByKey} />;
+      case 'opening-code':   return <Slide03OpeningCode {...slideProps} />;
+      case 'opening-circle': return <Slide04OpeningCircle {...slideProps} />;
+      case 'part1':          return <SlideSectionDivider sectionLabel="PHẦN 1" title="BIẾN VÀ LỆNH GÁN" />;
+      case 'guide1':         return <SlideWorksheetGuide1 {...slideProps} />;
+      case 'concept':        return <Slide06VarConcept {...slideProps} />;
+      case 'ram':            return <Slide07RamBox {...slideProps} />;
+      case 'assign1':        return <Slide08AssignBasic {...slideProps} />;
+      case 'assign2':        return <Slide09AssignMultiUpdate {...slideProps} />;
+      case 'rules':          return <Slide10NamingRules {...slideProps} />;
+      case 'keywords':       return <Slide11KeywordsChecker {...slideProps} />;
+      case 'ex1-names':      return <Slide12Exercise1Names {...slideProps} />;
+      case 'ex1-values':     return <Slide13Exercise1Values {...slideProps} />;
+      case 'part2':          return <SlideSectionDivider sectionLabel="PHẦN 2" title="PHÉP TOÁN CƠ BẢN" />;
+      case 'guide2':         return <SlideWorksheetGuide2 {...slideProps} />;
+      case 'marbles':        return <Slide15Marbles {...slideProps} />;
+      case 'ops7':           return <Slide16Operators7 {...slideProps} />;
+      case 'priority':       return <Slide17Priority {...slideProps} />;
+      case 'strings':        return <Slide18Strings {...slideProps} />;
+      case 'ex2-expr':       return <Slide19Exercise2Expr {...slideProps} />;
+      case 'quiz':           return <Slide20Quiz {...slideProps} />;
+      case 'math-morph':     return <Slide21MathMorph {...slideProps} />;
+      case 'time':           return <Slide22TimeConversion {...slideProps} />;
+      case 'summary':        return <Slide23SummaryHomework />;
+      default:               return <Slide01Cover />;
     }
   }
 
@@ -319,7 +333,7 @@ export default function App() {
     <>
       <SlideStage
         currentSlide={currentSlide}
-        totalSlides={DECK_CONFIG.slides.length}
+        totalSlides={ACTIVE_SLIDES.length}
         currentStep={currentStep}
         totalSteps={slideMeta.steps}
       >
@@ -327,6 +341,7 @@ export default function App() {
       </SlideStage>
 
       <PresenterHud
+        slides={ACTIVE_SLIDES}
         currentSlide={currentSlide}
         pinned={hudPinned}
         timerRemaining={timerRemaining}

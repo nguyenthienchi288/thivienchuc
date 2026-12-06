@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { DECK_CONFIG, type SlideProps } from '../config/deckConfig';
 
@@ -8,6 +8,10 @@ export function Slide20Quiz({ step, setStep, timerRemaining }: SlideProps) {
   const locked = step % 2 === 1;
   const item = DECK_CONFIG.quizQuestions[quizIdx];
   const letters = ['A', 'B', 'C', 'D'] as const;
+
+  useEffect(() => {
+    setSelectedOpt(null);
+  }, [quizIdx]);
 
   return (
     <motion.div

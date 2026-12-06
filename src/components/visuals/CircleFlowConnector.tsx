@@ -31,38 +31,49 @@ export function CircleFlowConnector({ piText, radius, isChanged }: CircleFlowCon
     ) : null;
 
   return (
-    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
       {/* Cách 1: Không dùng biến */}
-      <div className="flex flex-col gap-6">
-        <h2 className="text-[30px] md:text-[54px] font-bold text-slate-900">
+      <div className="flex flex-col gap-4">
+        <h2 className="text-[28px] md:text-[50px] font-bold text-slate-900">
           Cách 1: Không dùng biến
         </h2>
 
-        <div className="font-mono text-[26px] md:text-[52px] font-semibold leading-[1.55] bg-slate-50 border border-slate-300 border-l-4 border-l-amber-600 rounded-2xl p-8 whitespace-nowrap overflow-x-auto">
+        <div className="font-mono text-[24px] md:text-[50px] font-semibold leading-[1.32] bg-slate-50 border border-slate-300 border-l-4 border-l-amber-600 rounded-2xl px-7 py-6 flex flex-col gap-5 whitespace-nowrap overflow-x-auto">
           <div>
-            2 * <span className={piCls}>{piText}</span> *{' '}
-            <span className={r1Cls}>
-              {radius}
-              {badgeDigit(1)}
-            </span>
+            <div className="font-sans text-[22px] md:text-[38px] font-bold text-[#475569] leading-none mb-1.5">
+              Chu vi
+            </div>
+            <div>
+              2 * <span className={piCls}>{piText}</span> *{' '}
+              <span className={r1Cls}>
+                {radius}
+                {badgeDigit(1)}
+              </span>
+            </div>
           </div>
+
           <div>
-            <span className={piCls}>{piText}</span> *{' '}
-            <span className={r1Cls}>
-              {radius}
-              {badgeDigit(2)}
-            </span>{' '}
-            *{' '}
-            <span className={r1Cls}>
-              {radius}
-              {badgeDigit(3)}
-            </span>
+            <div className="font-sans text-[22px] md:text-[38px] font-bold text-[#475569] leading-none mb-1.5">
+              Diện tích
+            </div>
+            <div>
+              <span className={piCls}>{piText}</span> *{' '}
+              <span className={r1Cls}>
+                {radius}
+                {badgeDigit(2)}
+              </span>{' '}
+              *{' '}
+              <span className={r1Cls}>
+                {radius}
+                {badgeDigit(3)}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Comparison Bar */}
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-3 gap-3 h-4">
+        <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-3 gap-3 h-3.5">
             {[1, 2, 3].map((seg) => (
               <div
                 key={seg}
@@ -85,12 +96,12 @@ export function CircleFlowConnector({ piText, radius, isChanged }: CircleFlowCon
       </div>
 
       {/* Cách 2: Dùng biến + SVG Flow Connector */}
-      <div className="flex flex-col gap-6 md:border-l md:border-slate-200 md:pl-12">
-        <h2 className="text-[30px] md:text-[54px] font-bold text-slate-900">
+      <div className="flex flex-col gap-4 md:border-l md:border-slate-200 md:pl-10">
+        <h2 className="text-[28px] md:text-[50px] font-bold text-slate-900">
           Cách 2: Dùng biến
         </h2>
 
-        <div className="relative font-mono text-[26px] md:text-[52px] font-semibold leading-[1.45] bg-slate-50 border border-slate-300 border-l-4 border-l-blue-700 rounded-2xl p-8 pr-28 whitespace-nowrap overflow-hidden">
+        <div className="relative font-mono text-[24px] md:text-[50px] font-semibold leading-[1.48] bg-slate-50 border border-slate-300 border-l-4 border-l-blue-700 rounded-2xl px-7 py-6 pr-28 whitespace-nowrap overflow-hidden">
           <div>pi = {piText}</div>
           <div
             className={`inline-block rounded-lg px-2 -mx-2 transition-colors ${
@@ -112,12 +123,12 @@ export function CircleFlowConnector({ piText, radius, isChanged }: CircleFlowCon
           {/* Right-side Curved SVG Connector from line r = 12 to chu_vi & dien_tich */}
           {isChanged && (
             <svg
-              viewBox="0 0 130 300"
-              className="hidden md:block absolute right-3 top-6 w-[110px] h-[250px] pointer-events-none"
+              viewBox="0 0 130 290"
+              className="hidden md:block absolute right-3 top-6 w-[110px] h-[270px] pointer-events-none"
               aria-hidden="true"
             >
               <motion.path
-                d="M 10 92 C 95 92, 95 170, 22 170"
+                d="M 10 92 C 95 92, 95 168, 22 168"
                 fill="none"
                 stroke="#1D4ED8"
                 strokeWidth="5"
@@ -127,10 +138,10 @@ export function CircleFlowConnector({ piText, radius, isChanged }: CircleFlowCon
                 animate={{ opacity: 1 }}
                 transition={getTweenTransition(0.35)}
               />
-              <polygon points="26,160 8,170 26,180" fill="#1D4ED8" />
+              <polygon points="26,158 8,168 26,178" fill="#1D4ED8" />
 
               <motion.path
-                d="M 10 92 C 118 92, 118 245, 22 245"
+                d="M 10 92 C 118 92, 118 242, 22 242"
                 fill="none"
                 stroke="#1D4ED8"
                 strokeWidth="5"
@@ -140,14 +151,14 @@ export function CircleFlowConnector({ piText, radius, isChanged }: CircleFlowCon
                 animate={{ opacity: 1 }}
                 transition={getTweenTransition(0.45)}
               />
-              <polygon points="26,235 8,245 26,255" fill="#1D4ED8" />
+              <polygon points="26,232 8,242 26,252" fill="#1D4ED8" />
             </svg>
           )}
         </div>
 
         {/* Comparison Bar */}
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-3 gap-3 h-4">
+        <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-3 gap-3 h-3.5">
             <div className={`rounded-full ${isChanged ? 'bg-blue-700' : 'bg-slate-200'}`} />
             <div className="rounded-full bg-slate-100" />
             <div className="rounded-full bg-slate-100" />

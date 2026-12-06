@@ -27,11 +27,11 @@ export function AssignmentPipelineVisual({
         onClick={onAdvance}
         className="cursor-pointer flex flex-col gap-6 bg-slate-50 border border-slate-300 rounded-3xl px-10 py-8"
       >
-        <div className="grid grid-cols-1 md:grid-cols-[0.85fr_1.3fr_0.85fr] items-center gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.0fr_1.2fr] items-center gap-6">
           {/* Left: Box x */}
           <div className="flex justify-center">
             <div
-              className={`min-w-[200px] border-4 rounded-2xl overflow-hidden bg-white text-center transition-colors duration-250 ${
+              className={`min-w-[220px] border-4 rounded-2xl overflow-hidden bg-white text-center transition-colors duration-250 ${
                 overwritten ? 'border-emerald-700' : 'border-blue-700'
               }`}
             >
@@ -42,7 +42,7 @@ export function AssignmentPipelineVisual({
               >
                 x
               </div>
-              <div className="py-5 px-6 flex items-center justify-center gap-4 font-mono text-[38px] md:text-[64px] font-extrabold leading-none">
+              <div className="py-5 px-6 flex items-center justify-center gap-5 font-mono text-[42px] md:text-[72px] font-extrabold leading-none">
                 <span
                   className={
                     overwritten ? 'line-through text-red-700 opacity-35' : 'text-slate-900'
@@ -96,15 +96,15 @@ export function AssignmentPipelineVisual({
           </div>
 
           {/* Right: Expression x + 1 */}
-          <div className="text-center font-mono text-[32px] md:text-[58px] font-extrabold text-slate-900">
+          <div className="text-center font-mono text-[38px] md:text-[72px] font-extrabold text-slate-900 whitespace-nowrap leading-none">
             {overwritten ? (
-              <span className="text-emerald-700">6</span>
+              <span className="text-emerald-700 md:text-[76px]">6</span>
             ) : computing ? (
               <motion.span
                 initial={anim ? { opacity: 0, x: -30 } : false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={getSpringTransition()}
-                className="inline-block px-5 py-2 rounded-xl bg-amber-100 text-amber-800 border-2 border-amber-400"
+                className="inline-block px-6 py-3 rounded-2xl bg-amber-100 text-amber-800 border-2 border-amber-400"
               >
                 5 + 1 = 6
               </motion.span>
@@ -120,7 +120,7 @@ export function AssignmentPipelineVisual({
   return (
     <div
       onClick={onAdvance}
-      className="cursor-pointer grid grid-cols-1 md:grid-cols-[1fr_0.9fr_1fr] items-center gap-8 bg-slate-50 border border-slate-300 rounded-3xl px-10 py-9"
+      className="cursor-pointer grid grid-cols-1 md:grid-cols-[1.15fr_0.65fr_1.2fr] items-center gap-6 bg-slate-50 border border-slate-300 rounded-3xl px-8 py-8"
     >
       {/* Left: Variable Slots */}
       <div className="flex flex-wrap gap-5 justify-center">
@@ -130,7 +130,7 @@ export function AssignmentPipelineVisual({
           return (
             <div
               key={v.name}
-              className={`min-w-[155px] border-4 rounded-2xl overflow-hidden bg-white text-center transition-colors duration-250 ${
+              className={`min-w-[168px] border-4 rounded-2xl overflow-hidden bg-white text-center transition-colors duration-250 ${
                 highlighted ? 'border-emerald-700' : 'border-blue-700'
               }`}
             >
@@ -146,7 +146,7 @@ export function AssignmentPipelineVisual({
                 initial={anim && highlighted ? { scale: 0.7, opacity: 0 } : false}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={getSpringTransition()}
-                className="font-mono text-[38px] md:text-[64px] font-extrabold py-5 px-5 text-slate-900 leading-none"
+                className="font-mono text-[42px] md:text-[72px] font-extrabold py-5 px-5 text-slate-900 leading-none"
               >
                 {val}
               </motion.div>
@@ -230,7 +230,7 @@ export function AssignmentPipelineVisual({
       </div>
 
       {/* Right: RHS Expression Pill */}
-      <div className="text-center font-mono text-[32px] md:text-[58px] font-extrabold text-slate-900">
+      <div className="text-center font-mono text-[38px] md:text-[72px] font-extrabold text-slate-900 whitespace-nowrap leading-none">
         {mode.rhs}
       </div>
     </div>

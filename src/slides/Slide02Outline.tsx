@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
-import { DECK_CONFIG } from '../config/deckConfig';
+import { DECK_CONFIG, type SlideKey } from '../config/deckConfig';
 
 interface Slide02OutlineProps {
-  onJumpSlide: (slideId: number) => void;
+  onJumpSlide: (slideKey: SlideKey) => void;
 }
 
 export function Slide02Outline({ onJumpSlide }: Slide02OutlineProps) {
@@ -20,9 +20,9 @@ export function Slide02Outline({ onJumpSlide }: Slide02OutlineProps) {
       <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-12 items-center py-6">
         {DECK_CONFIG.outline.map((item) => (
           <button
-            key={item.slide}
+            key={item.slideKey}
             type="button"
-            onClick={() => onJumpSlide(item.slide)}
+            onClick={() => onJumpSlide(item.slideKey)}
             className="text-left group flex items-baseline gap-8 py-6 px-8 rounded-2xl border border-slate-200 hover:border-blue-700 bg-slate-50/70 hover:bg-blue-50/50 transition-colors"
           >
             <span className="font-mono text-[34px] md:text-[58px] font-extrabold text-blue-700">

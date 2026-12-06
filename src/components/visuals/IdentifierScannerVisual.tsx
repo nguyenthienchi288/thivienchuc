@@ -23,7 +23,9 @@ export function IdentifierScannerVisual({
     if (res.rule === 'digit-start') return 'Đầu bằng số';
     if (res.rule === 'keyword') return 'Trùng từ khóa';
     if (res.rule === 'invalid-char') {
-      return /\s/.test(trimmed) ? 'Có dấu cách' : 'Kí tự sai';
+      if (/\s/.test(trimmed)) return 'Có dấu cách';
+      const badChar = chars.find((ch) => !/^[A-Za-z0-9_]$/.test(ch));
+      return badChar ? `Chứa kí tự ${badChar}` : 'Kí tự sai';
     }
     return 'Chưa nhập';
   }
