@@ -208,7 +208,7 @@ export function WorksheetLayoutVisual({
               {sideItems.map((line) => (
                 <div
                   key={line}
-                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[30px] font-mono font-bold text-slate-800 leading-tight"
+                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[28px] font-mono font-bold text-slate-800 leading-tight whitespace-nowrap"
                 >
                   {line}
                 </div>
@@ -241,12 +241,23 @@ export function WorksheetLayoutVisual({
               {centerItems.map((item) => (
                 <div
                   key={item.lead}
-                  className="rounded-xl bg-white border border-slate-200 px-5 py-3 text-[20px] md:text-[34px] leading-[1.26] text-slate-900"
+                  className="rounded-xl bg-white border border-slate-200 px-5 py-3 flex flex-col gap-1.5 text-slate-900"
                 >
-                  <span className="font-extrabold text-[#1D4ED8] mr-2">{item.lead}</span>
-                  <span className={item.mono ? 'font-mono font-bold' : 'font-bold'}>
-                    {item.text}
-                  </span>
+                  <div className="text-[18px] md:text-[28px] font-extrabold text-[#1D4ED8] leading-none">
+                    {item.lead}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {item.lines.map((ln) => (
+                      <div
+                        key={ln}
+                        className={`text-[20px] md:text-[32px] leading-[1.24] whitespace-nowrap overflow-x-auto ${
+                          item.mono ? 'font-mono font-bold' : 'font-bold'
+                        }`}
+                      >
+                        {ln}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -277,7 +288,7 @@ export function WorksheetLayoutVisual({
               {sideItems.map((line) => (
                 <div
                   key={line}
-                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[30px] font-mono font-bold text-slate-800 leading-tight"
+                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[28px] font-mono font-bold text-slate-800 leading-tight whitespace-nowrap"
                 >
                   {line}
                 </div>
@@ -363,7 +374,7 @@ export function WorksheetLayoutVisual({
         })}
       </div>
 
-      {/* Row 4: Peer-Grading 3 Criteria Strip (shown on Pha 3: 2p Chấm chéo) */}
+      {/* Row 4: Peer-Grading 3 Ultra-Short Criteria Pills */}
       {isPeerPhase && (
         <motion.div
           initial={anim ? { opacity: 0, y: 8 } : false}
@@ -374,7 +385,7 @@ export function WorksheetLayoutVisual({
           {DECK_CONFIG.worksheetGuides.peerCriteria.map((c) => (
             <div
               key={c.num}
-              className="rounded-2xl bg-emerald-50 border-2 border-[#047857]/70 px-5 py-3 text-[20px] md:text-[36px] font-bold leading-[1.2] text-slate-900 flex items-center gap-3"
+              className="rounded-2xl bg-emerald-50 border-2 border-[#047857]/70 px-5 py-3 text-[22px] md:text-[42px] font-extrabold leading-tight text-slate-900 flex items-center justify-center gap-2.5 whitespace-nowrap"
             >
               <span className="font-mono font-extrabold text-[#047857] shrink-0">{c.num}</span>
               <span>{c.text}</span>

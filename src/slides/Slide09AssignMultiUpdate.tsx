@@ -19,8 +19,12 @@ export function Slide09AssignMultiUpdate({ step, setStep }: SlideProps) {
         Gán nhiều biến &amp; Gán cập nhật
       </h1>
 
-      <div className="flex-1 flex flex-col justify-center gap-7">
-        <div className="font-mono text-[38px] md:text-[82px] font-extrabold tracking-[0.04em] leading-[1.15] text-center bg-slate-50 border-2 border-slate-300 border-l-[10px] border-l-blue-700 rounded-2xl py-6 px-10 text-slate-900">
+      <div className="flex-1 flex flex-col justify-center gap-5">
+        <div
+          className={`font-mono font-extrabold tracking-[0.02em] leading-[1.08] text-center bg-slate-50 border-2 border-slate-300 border-l-[10px] border-l-blue-700 rounded-2xl py-3.5 px-8 text-slate-900 whitespace-nowrap overflow-x-auto ${
+            mode.code.length > 14 ? 'text-[36px] md:text-[88px]' : 'text-[46px] md:text-[106px]'
+          }`}
+        >
           {mode.code}
         </div>
 

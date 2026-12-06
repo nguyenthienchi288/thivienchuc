@@ -3,6 +3,7 @@ import { getSpringTransition } from '../../config/deckConfig';
 
 interface TimeWaterfallVisualProps {
   step: number;
+  onSelectStep: (step: number) => void;
 }
 
 const WATERFALL_ROWS = [
@@ -13,7 +14,7 @@ const WATERFALL_ROWS = [
   { code: 'giay = ((ss % 86400) % 3600) % 60', quotient: '20 giây', remainder: '' }
 ];
 
-export function TimeWaterfallVisual({ step }: TimeWaterfallVisualProps) {
+export function TimeWaterfallVisual({ step, onSelectStep }: TimeWaterfallVisualProps) {
   return (
     <div className="flex-1 flex flex-col justify-between gap-4 min-h-0">
       <div className="flex flex-col gap-3">
@@ -22,16 +23,18 @@ export function TimeWaterfallVisual({ step }: TimeWaterfallVisualProps) {
           const isCurrent = step === idx + 1;
 
           return (
-            <motion.div
+            <motion.button
+              type="button"
               key={row.code}
-              animate={{ opacity: active ? 1 : 0.2 }}
+              onClick={() => onSelectStep(idx + 1)}
+              animate={{ opacity: active ? 1 : 0.25 }}
               transition={getSpringTransition()}
-              className={`grid grid-cols-1 md:grid-cols-[1.35fr_0.65fr] items-center gap-5 px-6 py-2.5 rounded-xl border-l-8 ${
+              className={`w-full text-left cursor-pointer grid grid-cols-1 md:grid-cols-[1.35fr_0.65fr] items-center gap-5 px-6 py-2.5 rounded-xl border-l-8 ${
                 isCurrent
                   ? 'bg-blue-50/70 border-blue-700'
                   : active
                     ? 'bg-slate-50 border-blue-700'
-                    : 'bg-slate-50 border-slate-300'
+                    : 'bg-slate-50 border-slate-300 hover:border-blue-400'
               }`}
             >
               {/* Left: Python Assignment Line >= 50px */}
@@ -64,16 +67,17 @@ export function TimeWaterfallVisual({ step }: TimeWaterfallVisualProps) {
                   </span>
                 )}
               </div>
-            </motion.div>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Final Combined Output */}
       <motion.div
-        animate={{ opacity: step >= 5 ? 1 : 0 }}
+        onClick={() => onSelectStep(5)}
+        animate={{ opacity: step >= 5 ? 1 : 0.25 }}
         transition={getSpringTransition()}
-        className="bg-blue-50 border-l-8 border-blue-700 rounded-r-xl px-8 py-3.5 font-mono text-[26px] md:text-[56px] font-extrabold text-slate-900 leading-tight"
+        className="cursor-pointer bg-blue-50 border-l-8 border-blue-700 rounded-r-xl px-8 py-3.5 font-mono text-[26px] md:text-[56px] font-extrabold text-slate-900 leading-tight"
       >
         7 ngày 22 giờ 8 phút 20 giây
       </motion.div>

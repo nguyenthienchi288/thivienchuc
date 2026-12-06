@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { type SlideProps } from '../config/deckConfig';
 import { TimeWaterfallVisual } from '../components/visuals/TimeWaterfallVisual';
 
-export function Slide22TimeConversion({ step }: SlideProps) {
+export function Slide22TimeConversion({ step, setStep }: SlideProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -18,7 +18,7 @@ export function Slide22TimeConversion({ step }: SlideProps) {
         1 ngày = 86400s  |  1 giờ = 3600s  |  1 phút = 60s
       </p>
 
-      <TimeWaterfallVisual step={step} />
+      <TimeWaterfallVisual step={step} onSelectStep={setStep} />
     </motion.div>
   );
 }

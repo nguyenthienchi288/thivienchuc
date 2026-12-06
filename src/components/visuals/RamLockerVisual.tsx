@@ -39,7 +39,11 @@ export function RamLockerVisual({ valueCode, typeKey, typeLabel, onCycle }: RamL
               className="w-full bg-white border-2 border-slate-300 rounded-2xl overflow-hidden shadow-sm"
             >
               <div className={`h-3 w-full ${style.bar}`} />
-              <div className="py-8 px-6 text-center font-mono text-[42px] md:text-[74px] font-extrabold text-slate-900 leading-none">
+              <div
+                className={`py-7 px-6 text-center font-mono font-extrabold text-slate-900 leading-none ${
+                  valueCode.length > 5 ? 'text-[40px] md:text-[74px]' : 'text-[44px] md:text-[84px]'
+                }`}
+              >
                 {valueCode}
               </div>
             </motion.div>

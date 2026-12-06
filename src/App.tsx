@@ -35,7 +35,7 @@ const ACTIVE_SLIDES = getActiveSlides();
 export default function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [currentStep, setCurrentStep] = useState(0);
-  const [hudPinned, setHudPinned] = useState(!DECK_CONFIG.autoHideHud);
+  const [hudPinned, setHudPinned] = useState(!DECK_CONFIG.autoHideHud && DECK_CONFIG.hudHoverTrigger);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [timerRemaining, setTimerRemaining] = useState(ACTIVE_SLIDES[0].timer);
@@ -339,6 +339,7 @@ export default function App() {
         totalSlides={ACTIVE_SLIDES.length}
         currentStep={currentStep}
         totalSteps={slideMeta.steps}
+        onToggleHud={() => setHudPinned((p) => !p)}
       >
         {renderSlide()}
       </SlideStage>

@@ -1,117 +1,180 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { getSpringTransition } from '../../config/deckConfig';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { DECK_CONFIG, getSpringTransition } from '../../config/deckConfig';
 
 interface StringTrainVisualProps {
   step: number;
+  setStep: (step: number) => void;
 }
 
-export function StringTrainVisual({ step }: StringTrainVisualProps) {
+export function StringTrainVisual({ step, setStep }: StringTrainVisualProps) {
+  const anim = DECK_CONFIG.enableVisualAnimations;
+  const [multOverride, setMultOverride] = useState<number | null>(null);
+
+  useEffect(() => {
+    setMultOverride(null);
+  }, [step]);
+
   const joined = step >= 1;
-  const repeated = step === 2;
-  const emptyZero = step >= 3;
+  const activeMult = multOverride !== null ? multOverride : step >= 3 ? 0 : 3;
+  const showExpanded = multOverride !== null || step >= 2;
+  const repeatedResult = 'A3'.repeat(activeMult);
 
   return (
-    <div className="flex-1 flex flex-col justify-center gap-12">
-      {/* Band 1: Concatenation + with SVG Coupler */}
-      <div className="flex flex-col gap-5 pb-10 border-b border-slate-200">
-        <div className="text-[28px] md:text-[52px] font-bold text-slate-900">
-          1. Phép nối (<span className="font-mono text-blue-700">+</span>)
+    <div className="flex-1 min-h-0 flex flex-col justify-center gap-8">
+      {/* Band 1: Concatenation (+) — ALWAYS keeps original expression visible */}
+      <div
+        onClick={() => setStep(joined ? 0 : 1)}
+        className="cursor-pointer flex flex-col gap-4 pb-7 border-b border-slate-200"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="text-[26px] md:text-[48px] font-bold text-slate-900">
+            1. Phép nối (<span className="font-mono font-extrabold text-[#1D4ED8]">+</span>)
+          </div>
+
+          <span className="font-mono text-[22px] md:text-[42px] font-extrabold text-slate-800 bg-slate-100 border border-slate-300 rounded-xl px-5 py-1.5 whitespace-nowrap">
+            &quot;Tin &quot; + &quot;học 10&quot;
+          </span>
         </div>
 
-        <motion.div layout className="flex items-center flex-wrap gap-3 font-mono text-[28px] md:text-[52px] font-bold">
+        <motion.div layout className="flex items-center flex-wrap gap-3 font-mono text-[26px] md:text-[50px] font-extrabold min-h-[90px]">
           {!joined ? (
             <>
               <motion.span
                 layout
                 transition={getSpringTransition()}
-                className="px-6 py-3 rounded-2xl border-4 border-blue-700 bg-blue-50 text-blue-700"
+                className="px-6 py-3 rounded-2xl border-4 border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]"
               >
                 &quot;Tin &quot;
               </motion.span>
-              <svg viewBox="0 0 64 36" className="w-16 h-9" aria-hidden="true">
+              <svg viewBox="0 0 64 36" className="w-14 h-9 shrink-0" aria-hidden="true">
                 <line x1="4" y1="18" x2="60" y2="18" stroke="#1D4ED8" strokeWidth="5" />
-                <circle cx="32" cy="18" r="10" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="4" />
+                <circle cx="32" cy="18" r="11" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="4" />
+                <text x="32" y="23" textAnchor="middle" fill="#1D4ED8" fontSize="16" fontWeight="800">+</text>
               </svg>
               <motion.span
                 layout
                 transition={getSpringTransition()}
-                className="px-6 py-3 rounded-2xl border-4 border-blue-700 bg-blue-50 text-blue-700"
+                className="px-6 py-3 rounded-2xl border-4 border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]"
               >
                 &quot;học 10&quot;
               </motion.span>
+              <span className="text-[20px] md:text-[32px] font-sans font-bold text-slate-500 ml-3">
+                (Bấm để ghép toa)
+              </span>
             </>
           ) : (
-            <motion.span
+            <motion.div
               key="joined-car"
               layout
-              initial={{ scale: 0.92, opacity: 0.7 }}
+              initial={anim ? { scale: 0.94, opacity: 0.7 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={getSpringTransition()}
-              className="px-8 py-3.5 rounded-2xl bg-blue-700 text-white border-4 border-blue-800"
+              className="flex items-center flex-wrap gap-4"
             >
-              &quot;Tin học 10&quot;
-            </motion.span>
+              <span className="inline-flex items-center rounded-2xl bg-[#1D4ED8] text-white border-4 border-blue-900 overflow-hidden shadow-sm">
+                <span className="px-6 py-3 border-r-2 border-dashed border-blue-300/70">Tin </span>
+                <span className="px-6 py-3">học 10</span>
+              </span>
+              <span className="text-[#047857]">= &quot;Tin học 10&quot;</span>
+            </motion.div>
           )}
         </motion.div>
       </div>
 
-      {/* Band 2: Repetition * & * 0 empty car */}
-      <div className="flex flex-col gap-5">
-        <div className="text-[28px] md:text-[52px] font-bold text-slate-900">
-          2. Phép lặp (<span className="font-mono text-blue-700">*</span>)
+      {/* Band 2: Repetition (*) with interactive multiplier buttons */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="text-[26px] md:text-[48px] font-bold text-slate-900">
+            2. Phép lặp (<span className="font-mono font-extrabold text-[#1D4ED8]">*</span>)
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-[22px] md:text-[40px] font-extrabold text-slate-800 bg-slate-100 border border-slate-300 rounded-xl px-4 py-1 whitespace-nowrap">
+              &quot;A3&quot; * {activeMult}
+            </span>
+
+            {[3, 2, 1, 0].map((m) => {
+              const active = showExpanded && activeMult === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMultOverride(m)}
+                  className={`px-4 py-1.5 rounded-xl border-2 font-mono text-[20px] md:text-[34px] font-extrabold transition-colors whitespace-nowrap ${
+                    active
+                      ? m === 0
+                        ? 'bg-[#B45309] border-[#B45309] text-white shadow-sm'
+                        : 'bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-sm'
+                      : 'bg-white border-slate-300 text-slate-800 hover:border-[#1D4ED8]'
+                  }`}
+                >
+                  × {m}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex items-center flex-wrap gap-4 font-mono text-[28px] md:text-[52px] font-bold min-h-[88px]">
-          <AnimatePresence mode="wait">
-            {!repeated && !emptyZero && (
-              <motion.div
-                key="base-rep"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={getSpringTransition()}
-                className="px-6 py-3 rounded-2xl border-4 border-blue-700 bg-blue-50 text-slate-900"
-              >
-                &quot;A3&quot; * 3
-              </motion.div>
-            )}
-
-            {repeated && (
-              <motion.div
-                key="cloned-rep"
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={getSpringTransition()}
-                className="flex items-center flex-wrap gap-3"
-              >
-                {[0, 1, 2].map((idx) => (
+        <div
+          onClick={() => {
+            if (multOverride !== null) setMultOverride(null);
+            else setStep(step < 3 ? step + 1 : 0);
+          }}
+          className="cursor-pointer flex items-center flex-wrap gap-3 font-mono text-[26px] md:text-[50px] font-extrabold min-h-[104px]"
+        >
+          {!showExpanded ? (
+            <div className="flex items-center flex-wrap gap-4">
+              <span className="px-6 py-3 rounded-2xl border-4 border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]">
+                &quot;A3&quot;
+              </span>
+              <span className="text-slate-700">* 3</span>
+              <span className="text-[20px] md:text-[32px] font-sans font-bold text-slate-500">
+                (Nhấn Space hoặc chọn hệ số lặp)
+              </span>
+            </div>
+          ) : activeMult === 0 ? (
+            <motion.div
+              key="empty-str"
+              initial={anim ? { opacity: 0, scale: 0.92 } : false}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={getSpringTransition()}
+              className="flex items-center flex-wrap gap-4"
+            >
+              <span className="px-7 py-3 rounded-2xl border-4 border-dashed border-[#B45309] bg-amber-50 text-[#B45309]">
+                &quot;&quot;
+              </span>
+              <span className="text-[#B45309]">= &quot;&quot;</span>
+              <span className="px-4 py-1.5 rounded-xl bg-amber-100 border border-amber-300 font-sans text-[22px] md:text-[36px] font-extrabold text-[#B45309]">
+                Xâu rỗng
+              </span>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`rep-${activeMult}`}
+              initial={anim ? { opacity: 0, x: -12 } : false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={getSpringTransition()}
+              className="flex items-center flex-wrap gap-2.5"
+            >
+              {Array.from({ length: activeMult }, (_, idx) => (
+                <div key={idx} className="flex items-center gap-2">
                   <motion.span
-                    key={idx}
-                    initial={{ scale: 0.75, opacity: 0 }}
+                    initial={anim ? { scale: 0.8, opacity: 0 } : false}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ ...getSpringTransition(), delay: idx * 0.08 }}
-                    className="px-5 py-3 rounded-2xl border-4 border-blue-700 bg-blue-50 text-blue-700"
+                    transition={{ ...getSpringTransition(), delay: idx * 0.06 }}
+                    className="px-5 py-3 rounded-2xl border-4 border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]"
                   >
                     &quot;A3&quot;
                   </motion.span>
-                ))}
-                <span className="text-slate-800 ml-2">= &quot;A3A3A3&quot;</span>
-              </motion.div>
-            )}
-
-            {emptyZero && (
-              <motion.div
-                key="zero-rep"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={getSpringTransition()}
-                className="px-7 py-3 rounded-2xl border-4 border-dashed border-amber-700 bg-amber-50 text-amber-800"
-              >
-                &quot;A3&quot; * 0 = &quot;&quot; (xâu rỗng)
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  {idx < activeMult - 1 && (
+                    <span className="text-slate-400 text-[28px] md:text-[38px]">+</span>
+                  )}
+                </div>
+              ))}
+              <span className="text-[#047857] ml-2">= &quot;{repeatedResult}&quot;</span>
+            </motion.div>
+          )}
         </div>
       </div>
     </div>

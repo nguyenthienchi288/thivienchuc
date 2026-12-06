@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { DECK_CONFIG, type ActiveSlideMeta } from '../config/deckConfig';
+import { type ActiveSlideMeta } from '../config/deckConfig';
 
 interface PresenterHudProps {
   slides: ActiveSlideMeta[];
@@ -50,148 +49,133 @@ export function PresenterHud({
   onToggleFullscreen,
   onTogglePin
 }: PresenterHudProps) {
-  const [hovered, setHovered] = useState(false);
-  const visible = !DECK_CONFIG.autoHideHud || hovered || pinned || timerRemaining === 0;
+  const visible = pinned;
 
   return (
-    <>
-      <div
-        className="fixed inset-x-0 bottom-0 h-14 z-30"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      />
-
-      <motion.nav
-        aria-label="Điều khiển trình chiếu"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        initial={false}
-        animate={{
-          y: visible ? 0 : 96,
-          opacity: visible ? 1 : 0
-        }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
-        style={{ pointerEvents: visible ? 'auto' : 'none' }}
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[97vw] bg-slate-900/95 text-slate-50 border border-slate-700 rounded-xl px-3.5 py-2 shadow-2xl flex flex-wrap items-center justify-center gap-2"
+    <motion.nav
+      aria-label="Điều khiển trình chiếu"
+      initial={false}
+      animate={{
+        y: visible ? 0 : 88,
+        opacity: visible ? 1 : 0
+      }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      style={{ pointerEvents: visible ? 'auto' : 'none' }}
+      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[98vw] h-[50px] max-h-[54px] bg-slate-900/95 text-slate-50 border border-slate-700 rounded-xl px-2.5 py-1 shadow-2xl flex flex-nowrap items-center gap-1.5 overflow-x-auto"
+    >
+      <button
+        type="button"
+        onClick={onPrevStep}
+        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
       >
-        <button
-          type="button"
-          onClick={onPrevStep}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold whitespace-nowrap"
-        >
-          Trước
-        </button>
+        Trước
+      </button>
 
-        <select
-          aria-label="Chọn slide"
-          value={currentSlide}
-          onChange={(e) => onSelectSlide(Number(e.target.value))}
-          className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-sm font-semibold text-slate-50 max-w-[260px]"
-        >
-          {slides.map((s) => (
-            <option key={s.key} value={s.id}>
-              {s.nav}
-            </option>
-          ))}
-        </select>
+      <select
+        aria-label="Chọn slide"
+        value={currentSlide}
+        onChange={(e) => onSelectSlide(Number(e.target.value))}
+        className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-50 max-w-[205px] shrink-0"
+      >
+        {slides.map((s) => (
+          <option key={s.key} value={s.id}>
+            {s.nav}
+          </option>
+        ))}
+      </select>
 
-        <button
-          type="button"
-          onClick={onNextStep}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold whitespace-nowrap"
-        >
-          Sau
-        </button>
+      <button
+        type="button"
+        onClick={onNextStep}
+        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
+      >
+        Sau
+      </button>
 
-        <span className="hidden md:inline-block w-px h-5 bg-slate-700 mx-0.5" />
+      <span className="w-px h-5 bg-slate-700 mx-0.5 shrink-0" />
 
-        <span className="hidden sm:inline-block text-xs font-semibold text-slate-300 max-w-[130px] truncate">
-          {milestoneLabel}
-        </span>
+      <span className="text-[11px] font-semibold text-slate-300 max-w-[110px] truncate shrink-0">
+        {milestoneLabel}
+      </span>
 
-        <span
-          className={`font-mono text-base font-extrabold tabular-nums min-w-[58px] text-center ${
-            timerRemaining === 0
-              ? 'text-red-300'
-              : timerRemaining <= 10
-                ? 'text-amber-300'
-                : 'text-white'
-          }`}
-        >
-          {formatTime(timerRemaining)}
-        </span>
+      <span
+        className={`font-mono text-sm font-extrabold tabular-nums min-w-[48px] text-center shrink-0 ${
+          timerRemaining === 0
+            ? 'text-red-300'
+            : timerRemaining <= 10
+              ? 'text-amber-300'
+              : 'text-white'
+        }`}
+      >
+        {formatTime(timerRemaining)}
+      </span>
 
-        <button
-          type="button"
-          onClick={onToggleTimer}
-          className="px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 border border-blue-500 text-sm font-bold whitespace-nowrap"
-        >
-          {timerRunning ? 'Tạm dừng' : 'Bắt đầu'}
-        </button>
+      <button
+        type="button"
+        onClick={onToggleTimer}
+        className="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 border border-blue-500 text-xs font-bold whitespace-nowrap shrink-0"
+      >
+        {timerRunning ? 'Dừng' : 'Chạy'}
+      </button>
 
-        <button
-          type="button"
-          onClick={onResetTimer}
-          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold whitespace-nowrap"
-        >
-          Đặt lại
-        </button>
+      <button
+        type="button"
+        onClick={onResetTimer}
+        className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
+      >
+        Đặt lại
+      </button>
 
-        <button
-          type="button"
-          onClick={onToggleSound}
-          className="hidden sm:inline-block px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold whitespace-nowrap"
-        >
-          {soundEnabled ? 'Âm: Bật' : 'Âm: Tắt'}
-        </button>
+      <button
+        type="button"
+        onClick={onToggleSound}
+        className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
+      >
+        {soundEnabled ? 'Âm: Bật' : 'Âm: Tắt'}
+      </button>
 
-        <span className="hidden md:inline-block w-px h-5 bg-slate-700 mx-0.5" />
+      <span className="w-px h-5 bg-slate-700 mx-0.5 shrink-0" />
 
-        <button
-          type="button"
-          disabled={!hasSlideSnippet}
-          onClick={onRunSlideSnippet}
-          className={`px-3 py-1.5 rounded-lg border text-sm font-bold whitespace-nowrap ${
-            hasSlideSnippet
-              ? 'bg-emerald-700 hover:bg-emerald-600 border-emerald-500 text-white'
-              : 'bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed'
-          }`}
-        >
-          Chạy mẫu slide này trên Shell
-        </button>
+      <button
+        type="button"
+        disabled={!hasSlideSnippet}
+        onClick={onRunSlideSnippet}
+        className={`px-2.5 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
+          hasSlideSnippet
+            ? 'bg-emerald-700 hover:bg-emerald-600 border-emerald-500 text-white'
+            : 'bg-slate-800/50 border-slate-700 text-slate-500 cursor-not-allowed'
+        }`}
+      >
+        Chạy mẫu
+      </button>
 
-        <button
-          type="button"
-          onClick={onToggleShell}
-          className={`px-3 py-1.5 rounded-lg border text-sm font-bold whitespace-nowrap ${
-            shellOpen
-              ? 'bg-blue-700 border-blue-400 text-white'
-              : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'
-          }`}
-        >
-          Python Shell (P)
-        </button>
+      <button
+        type="button"
+        onClick={onToggleShell}
+        className={`px-2.5 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
+          shellOpen
+            ? 'bg-blue-700 border-blue-400 text-white'
+            : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'
+        }`}
+      >
+        Shell (P)
+      </button>
 
-        <button
-          type="button"
-          onClick={onToggleFullscreen}
-          className="hidden sm:inline-block px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-bold whitespace-nowrap"
-        >
-          Toàn màn hình
-        </button>
+      <button
+        type="button"
+        onClick={onToggleFullscreen}
+        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
+      >
+        Toàn màn
+      </button>
 
-        <button
-          type="button"
-          onClick={onTogglePin}
-          className={`px-2.5 py-1.5 rounded-lg border text-sm font-bold whitespace-nowrap ${
-            pinned
-              ? 'bg-blue-700 border-blue-400 text-white'
-              : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'
-          }`}
-        >
-          {pinned ? 'Đã ghim (M)' : 'Ghim (M)'}
-        </button>
-      </motion.nav>
-    </>
+      <button
+        type="button"
+        onClick={onTogglePin}
+        className="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 border border-blue-400 text-xs font-bold text-white whitespace-nowrap shrink-0"
+      >
+        Đóng (M)
+      </button>
+    </motion.nav>
   );
 }

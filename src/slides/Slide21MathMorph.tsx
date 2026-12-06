@@ -16,6 +16,7 @@ export function Slide21MathMorph({ step, setStep }: SlideProps) {
 
       <MathMorphVisual
         step={step}
+        onSelectStep={setStep}
         onNext={() => setStep(step < 4 ? step + 1 : 0)}
       />
     </motion.div>

@@ -74,7 +74,7 @@ export interface QuizQuestionItem {
 
 export interface WorksheetCenterItem {
   lead: string;
-  text: string;
+  lines: string[];
   mono?: boolean;
 }
 
@@ -85,6 +85,25 @@ export interface WorksheetGuideConfig {
   sgkRef: string;
   sideItems: string[];
   centerItems: WorksheetCenterItem[];
+}
+
+export interface MarblePreset {
+  key: string;
+  label: string;
+  total: number;
+  cap: number;
+  fracLabel: string;
+  floatStr: string;
+  halfText: string;
+}
+
+export interface OperatorPreset {
+  label: string;
+  aLabel: string;
+  bLabel: string;
+  isFloat: boolean;
+  left: string[];
+  right: string[];
 }
 
 export interface SlideProps {
@@ -104,6 +123,7 @@ export const DECK_CONFIG = {
   aspectRatio: '16:9',
   minContentFontSize: 50,
   autoHideHud: true,
+  hudHoverTrigger: false,
   showSlideNumber: true,
   showKeywordsSlide: true,
   showInlineWorksheetTimer: true,
@@ -191,9 +211,9 @@ export const DECK_CONFIG = {
       sgkRef: 'SGK trang 91–93 | Thang 10đ',
       sideItems: ['Câu 1: Hợp lệ / Lỗi', 'Câu 2: x = ? ; y = ?', 'Câu 3: a = ? ; b = ?'],
       centerItems: [
-        { lead: 'Câu 1 (4đ):', text: 'Chọn tên biến hợp lệ & giải thích lỗi', mono: false },
-        { lead: 'Câu 2 (3đ):', text: 'x = 10; y = x**2 - 1; x = x / 2 + y', mono: true },
-        { lead: 'Câu 3 (3đ):', text: 'a, b = 2, 3; a, b = a+b, a-b', mono: true }
+        { lead: 'Câu 1 (4đ)', lines: ['Chọn tên biến hợp lệ & giải thích lỗi'], mono: false },
+        { lead: 'Câu 2 (3đ)', lines: ['x = 10   |   y = x**2 - 1', 'x = x / 2 + y'], mono: true },
+        { lead: 'Câu 3 (3đ)', lines: ['a, b = 2, 3', 'a, b = a + b, a - b'], mono: true }
       ]
     } as WorksheetGuideConfig,
     guide2: {
@@ -203,15 +223,15 @@ export const DECK_CONFIG = {
       sgkRef: 'SGK trang 93–94 | Thang 10đ',
       sideItems: ['NV 1: /, //, %, **', 'NV 2: Đúng / Sai', 'NV 3: Xâu +, *'],
       centerItems: [
-        { lead: 'NV 1 (3đ):', text: 'Tính 14/4, 14//4, 14%4, 2**3', mono: true },
-        { lead: 'NV 2 (4đ):', text: 'Đúng/Sai biểu thức & chỉ rõ lỗi', mono: false },
-        { lead: 'NV 3 (3đ):', text: 'Kết quả xâu ""*20+"010" và "10"+"0"*5', mono: true }
+        { lead: 'NV 1 (3đ)', lines: ['14/4  |  14//4  |  14%4  |  2**3'], mono: true },
+        { lead: 'NV 2 (4đ)', lines: ['Kiểm tra Đúng / Sai biểu thức & chỉ lỗi'], mono: false },
+        { lead: 'NV 3 (3đ)', lines: ['"" * 20 + "010"  và  "10" + "0" * 5'], mono: true }
       ]
     } as WorksheetGuideConfig,
     peerCriteria: [
-      { num: '[1]', text: 'Tự lực cá nhân (đủ nháp 2 mép)' },
-      { num: '[2]', text: 'Hợp tác cặp đôi (đủ cột giữa)' },
-      { num: '[3]', text: 'Chấm chéo khách quan (thang 10đ)' }
+      { num: '1.', text: 'Nháp cá nhân' },
+      { num: '2.', text: 'Thống nhất bàn' },
+      { num: '3.', text: 'Chấm chéo (10đ)' }
     ],
     phaseConfig: {
       totalSeconds: 240,
@@ -222,11 +242,56 @@ export const DECK_CONFIG = {
 
   marbleDivision: {
     context: 'Chia 14 viên bi vào các khay (mỗi khay 4 chỗ)',
+    presets: [
+      { key: '14-4', label: '14 ÷ 4', total: 14, cap: 4, fracLabel: '2/4 = 0.5', floatStr: '3.5', halfText: '0.5' },
+      { key: '10-3', label: '10 ÷ 3', total: 10, cap: 3, fracLabel: '1/3 ≈ 0.33', floatStr: '3.33', halfText: '0.33' },
+      { key: '11-4', label: '11 ÷ 4', total: 11, cap: 4, fracLabel: '3/4 = 0.75', floatStr: '2.75', halfText: '0.75' }
+    ] as MarblePreset[],
     cards: [
       { stepIndex: 1, expr: '14 // 4 = 3', caption: 'Thương nguyên (số khay đầy)', tone: 'blue' as const },
       { stepIndex: 2, expr: '14 % 4 = 2', caption: 'Số dư (số bi lẻ)', tone: 'amber' as const },
       { stepIndex: 3, expr: '14 / 4 = 3.5', caption: 'Chia thực (tổng số khay)', tone: 'blue' as const }
     ]
+  },
+
+  operatorsDemo: {
+    leftMeta: [
+      { op: '+', name: 'Cộng' },
+      { op: '-', name: 'Trừ' },
+      { op: '*', name: 'Nhân' },
+      { op: '/', name: 'Chia thực' }
+    ],
+    rightMeta: [
+      { op: '//', name: 'Thương nguyên' },
+      { op: '%', name: 'Số dư' },
+      { op: '**', name: 'Lũy thừa' }
+    ],
+    presets: [
+      {
+        label: '5 và 2',
+        aLabel: '5',
+        bLabel: '2',
+        isFloat: false,
+        left: ['5 + 2 = 7', '5 - 2 = 3', '5 * 2 = 10', '5 / 2 = 2.5'],
+        right: ['5 // 2 = 2', '5 % 2 = 1', '5 ** 2 = 25']
+      },
+      {
+        label: '14 và 4',
+        aLabel: '14',
+        bLabel: '4',
+        isFloat: false,
+        left: ['14 + 4 = 18', '14 - 4 = 10', '14 * 4 = 56', '14 / 4 = 3.5'],
+        right: ['14 // 4 = 3', '14 % 4 = 2', '14 ** 4 = 38416']
+      },
+      {
+        label: '5.0 và 2',
+        aLabel: '5.0',
+        bLabel: '2',
+        isFloat: true,
+        left: ['5.0 + 2 = 7.0', '5.0 - 2 = 3.0', '5.0 * 2 = 10.0', '5.0 / 2 = 2.5'],
+        right: ['5.0 // 2 = 2.0', '5.0 % 2 = 1.0', '5.0 ** 2 = 25.0']
+      }
+    ] as OperatorPreset[]
   },
 
   priorityDemo: {
@@ -378,7 +443,7 @@ export const DECK_CONFIG = {
     {
       key: 'ex1-values',
       title: 'Bài tập P1 (2/2): Giá trị biến',
-      steps: 2,
+      steps: 6,
       timer: 180,
       label: 'Bài tập 2',
       shellSnippets: ['x = 10', 'y = x**2 - 1', 'x = x / 2 + y', 'print(x, y)', 'a, b = 2, 3', 'a, b = a+b, a-b', 'print(a, b)']
@@ -403,10 +468,10 @@ export const DECK_CONFIG = {
     {
       key: 'ops7',
       title: '7 Phép toán số học',
-      steps: 1,
+      steps: 2,
       timer: 120,
       label: '7 Phép toán',
-      shellSnippets: ['14 / 4', '14 // 4', '14 % 4', '2 ** 3', '5 + 2.0']
+      shellSnippets: ['14 / 4', '14 // 4', '14 % 4', '2 ** 3', '5.0 + 2']
     },
     {
       key: 'priority',
@@ -427,7 +492,7 @@ export const DECK_CONFIG = {
     {
       key: 'ex2-expr',
       title: 'Bài tập P2: Biểu thức số & Xâu',
-      steps: 3,
+      steps: 11,
       timer: 240,
       label: 'Suy nghĩ (1p)',
       milestones: [{ at: 180, text: 'Trao đổi (3p)' }],

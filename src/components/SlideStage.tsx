@@ -6,6 +6,7 @@ interface SlideStageProps {
   totalSlides: number;
   currentStep: number;
   totalSteps: number;
+  onToggleHud?: () => void;
   children: ReactNode;
 }
 
@@ -14,6 +15,7 @@ export function SlideStage({
   totalSlides,
   currentStep,
   totalSteps,
+  onToggleHud,
   children
 }: SlideStageProps) {
   const [scale, setScale] = useState(1);
@@ -58,11 +60,23 @@ export function SlideStage({
         {DECK_CONFIG.showSlideNumber && (
           <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-sm font-bold text-slate-500 tabular-nums">
             <span>{pageLabel}</span>
-            {totalSteps > 0 && (
-              <span>
-                Nhịp {currentStep} / {totalSteps}
-              </span>
-            )}
+            <div className="flex items-center gap-3">
+              {totalSteps > 0 && (
+                <span>
+                  Nhịp {currentStep} / {totalSteps}
+                </span>
+              )}
+              {onToggleHud && (
+                <button
+                  type="button"
+                  onClick={onToggleHud}
+                  aria-label="Mở thanh điều khiển"
+                  className="text-[16px] font-bold text-slate-500 opacity-30 hover:opacity-80 px-2 py-0.5 rounded"
+                >
+                  Menu
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -83,7 +97,7 @@ export function SlideStage({
           {children}
         </div>
 
-        {/* Bottom-right page number & step dots */}
+        {/* Bottom-right page number, step dots & subtle manual HUD Menu trigger */}
         {DECK_CONFIG.showSlideNumber && (
           <div className="absolute bottom-6 right-20 flex items-center gap-5 pointer-events-none z-10">
             {totalSteps > 0 && (
@@ -99,6 +113,16 @@ export function SlideStage({
               </div>
             )}
             <span className="text-[24px] font-bold text-slate-500 tabular-nums">{pageLabel}</span>
+            {onToggleHud && (
+              <button
+                type="button"
+                onClick={onToggleHud}
+                aria-label="Mở thanh điều khiển (M)"
+                className="pointer-events-auto text-[16px] font-bold text-slate-500 opacity-25 hover:opacity-80 px-2 py-0.5 rounded transition-opacity"
+              >
+                Menu
+              </button>
+            )}
           </div>
         )}
 

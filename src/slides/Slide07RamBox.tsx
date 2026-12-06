@@ -29,7 +29,7 @@ export function Slide07RamBox({ step, setStep }: SlideProps) {
         <div className="md:border-l md:border-slate-200 md:pl-12 flex items-center justify-center">
           <div
             onClick={() => setStep((idx + 1) % DECK_CONFIG.ramDemos.length)}
-            className="cursor-pointer w-full bg-slate-50 border-2 border-slate-300 border-l-[10px] border-l-blue-700 rounded-3xl px-10 py-14 flex items-center justify-center overflow-hidden"
+            className="cursor-pointer w-full bg-slate-50 border-2 border-slate-300 border-l-[10px] border-l-blue-700 rounded-3xl px-8 py-9 flex items-center justify-center overflow-hidden"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -38,7 +38,9 @@ export function Slide07RamBox({ step, setStep }: SlideProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={anim ? { opacity: 0, y: -12 } : undefined}
                 transition={getSpringTransition()}
-                className="font-mono text-[42px] md:text-[80px] font-extrabold text-slate-900 tracking-wide whitespace-nowrap leading-none text-center"
+                className={`font-mono font-extrabold text-slate-900 tracking-[0.02em] whitespace-nowrap leading-none text-center ${
+                  demo.code.length > 5 ? 'text-[38px] md:text-[88px]' : 'text-[44px] md:text-[106px]'
+                }`}
               >
                 n = {demo.code}
               </motion.div>
