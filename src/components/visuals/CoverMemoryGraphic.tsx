@@ -60,14 +60,20 @@ export function CoverMemoryGraphic() {
       {anim && (
         <>
           <motion.circle
+            cx={224}
+            cy={250}
             r="7"
             fill="#1D4ED8"
+            initial={{ cx: 224, cy: 250, opacity: 0 }}
             animate={{ cx: [224, 282, 336], cy: [250, 165, 135], opacity: [0, 1, 0] }}
             transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
           />
           <motion.circle
+            cx={224}
+            cy={250}
             r="7"
             fill="#1D4ED8"
+            initial={{ cx: 224, cy: 250, opacity: 0 }}
             animate={{ cx: [224, 282, 336], cy: [250, 335, 365], opacity: [0, 1, 0] }}
             transition={{ duration: 2.1, delay: 0.45, repeat: Infinity, ease: 'easeInOut' }}
           />

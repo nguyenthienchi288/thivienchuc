@@ -25,7 +25,7 @@ export function SlideStage({
     function recompute() {
       const w = window.innerWidth || DECK_CONFIG.stageWidth;
       const h = window.innerHeight || DECK_CONFIG.stageHeight;
-      if (w <= 768) {
+      if (w <= 640 && h > w) {
         setIsMobile(true);
         setScale(1);
         return;
@@ -55,7 +55,7 @@ export function SlideStage({
 
   if (isMobile) {
     return (
-      <div className="min-h-[100dvh] w-full bg-white text-slate-900 px-5 pt-8 pb-24 flex flex-col justify-between gap-6">
+      <div className="mobile-stage min-h-[100dvh] w-full bg-white text-slate-900 px-5 pt-8 pb-24 flex flex-col justify-between gap-6">
         <div className="flex-1 flex flex-col justify-center gap-6">{children}</div>
         {DECK_CONFIG.showSlideNumber && (
           <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-sm font-bold text-slate-500 tabular-nums">
@@ -91,7 +91,7 @@ export function SlideStage({
           height: `${DECK_CONFIG.stageHeight}px`,
           transform: `scale(${scale})`
         }}
-        className="bg-white relative overflow-hidden shrink-0 origin-center shadow-[0_28px_80px_rgba(0,0,0,0.55)] flex flex-col"
+        className="desktop-stage bg-white relative overflow-hidden shrink-0 origin-center shadow-[0_28px_80px_rgba(0,0,0,0.55)] flex flex-col"
       >
         <div className="w-full h-full px-20 pt-14 pb-16 flex flex-col justify-between">
           {children}

@@ -74,7 +74,10 @@ export function PresenterHud({
       <select
         aria-label="Chọn slide"
         value={currentSlide}
-        onChange={(e) => onSelectSlide(Number(e.target.value))}
+        onChange={(e) => {
+          onSelectSlide(Number(e.target.value));
+          e.currentTarget.blur();
+        }}
         className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-50 max-w-[205px] shrink-0"
       >
         {slides.map((s) => (

@@ -31,6 +31,8 @@ export function CircleCompareGraphic({ radius, pi, isChanged }: CircleCompareGra
         <motion.circle
           cx={cx}
           cy={cy}
+          r={svgR}
+          initial={false}
           animate={{ r: svgR }}
           transition={getSpringTransition()}
           fill="#DBEAFE"
@@ -72,7 +74,9 @@ export function CircleCompareGraphic({ radius, pi, isChanged }: CircleCompareGra
         <motion.line
           x1={cx}
           y1={cy}
+          x2={cx + svgR}
           y2={cy}
+          initial={false}
           animate={{ x2: cx + svgR }}
           transition={getSpringTransition()}
           stroke="#B45309"
@@ -93,9 +97,11 @@ export function CircleCompareGraphic({ radius, pi, isChanged }: CircleCompareGra
         </text>
 
         <motion.circle
+          cx={cx + svgR}
           cy={cy}
           r="8"
           fill="#B45309"
+          initial={false}
           animate={{ cx: cx + svgR }}
           transition={getSpringTransition()}
         />

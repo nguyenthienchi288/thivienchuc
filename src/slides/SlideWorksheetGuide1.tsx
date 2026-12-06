@@ -2,14 +2,7 @@ import { motion } from 'framer-motion';
 import { DECK_CONFIG, type SlideProps } from '../config/deckConfig';
 import { WorksheetLayoutVisual } from '../components/visuals/WorksheetLayoutVisual';
 
-export function SlideWorksheetGuide1({
-  step,
-  setStep,
-  timerRemaining,
-  timerRunning,
-  toggleTimer,
-  resetTimer
-}: SlideProps) {
+export function SlideWorksheetGuide1({ step, setStep }: SlideProps) {
   const cfg = DECK_CONFIG.worksheetGuides.guide1;
 
   return (
@@ -28,10 +21,6 @@ export function SlideWorksheetGuide1({
         centerItems={cfg.centerItems}
         activePhase={Math.min(2, step)}
         onSelectPhase={setStep}
-        timerRemaining={timerRemaining}
-        timerRunning={timerRunning}
-        onToggleTimer={toggleTimer}
-        onResetTimer={resetTimer}
       />
     </motion.div>
   );

@@ -252,7 +252,7 @@ export default function App() {
 
       if (isTyping) return;
 
-      if (e.key === 'ArrowRight' || e.key === ' ') {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         nextStep();
       } else if (e.key === 'ArrowLeft') {
