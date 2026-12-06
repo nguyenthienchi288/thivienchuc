@@ -1,0 +1,362 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DECK_CONFIG } from './config/deckConfig';
+import { createSession, runCode, type PySession } from './engine/pyShellEngine';
+import { SlideStage } from './components/SlideStage';
+import { PresenterHud } from './components/PresenterHud';
+import { PythonShellDrawer, type ShellLogEntry } from './components/PythonShellDrawer';
+
+import { Slide01Cover } from './slides/Slide01Cover';
+import { Slide02Outline } from './slides/Slide02Outline';
+import { Slide03OpeningCode } from './slides/Slide03OpeningCode';
+import { Slide04OpeningCircle } from './slides/Slide04OpeningCircle';
+import { SlideSectionDivider } from './slides/SlideSectionDivider';
+import { Slide06VarConcept } from './slides/Slide06VarConcept';
+import { Slide07RamBox } from './slides/Slide07RamBox';
+import { Slide08AssignBasic } from './slides/Slide08AssignBasic';
+import { Slide09AssignMultiUpdate } from './slides/Slide09AssignMultiUpdate';
+import { Slide10NamingRules } from './slides/Slide10NamingRules';
+import { Slide11KeywordsChecker } from './slides/Slide11KeywordsChecker';
+import { Slide12Exercise1Names } from './slides/Slide12Exercise1Names';
+import { Slide13Exercise1Values } from './slides/Slide13Exercise1Values';
+import { Slide15Marbles } from './slides/Slide15Marbles';
+import { Slide16Operators7 } from './slides/Slide16Operators7';
+import { Slide17Priority } from './slides/Slide17Priority';
+import { Slide18Strings } from './slides/Slide18Strings';
+import { Slide19Exercise2Expr } from './slides/Slide19Exercise2Expr';
+import { Slide20Quiz } from './slides/Slide20Quiz';
+import { Slide21MathMorph } from './slides/Slide21MathMorph';
+import { Slide22TimeConversion } from './slides/Slide22TimeConversion';
+import { Slide23SummaryHomework } from './slides/Slide23SummaryHomework';
+
+export default function App() {
+  const [currentSlide, setCurrentSlide] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [hudPinned, setHudPinned] = useState(!DECK_CONFIG.autoHideHud);
+
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [timerRemaining, setTimerRemaining] = useState(DECK_CONFIG.slides[0].timer);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [customTimerLabel, setCustomTimerLabel] = useState<string | null>(null);
+
+  const [shellOpen, setShellOpen] = useState(false);
+  const [shellLogs, setShellLogs] = useState<ShellLogEntry[]>([]);
+  const [, setEnvTick] = useState(0);
+
+  const shellSessionRef = useRef<PySession>(createSession());
+  const nextLogIdRef = useRef(1);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const slideMeta = DECK_CONFIG.slides[currentSlide - 1];
+
+  const playChime = useCallback(
+    (doubleTone: boolean) => {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtxRef.current) audioCtxRef.current = new AudioCtor();
+        const ctx = audioCtxRef.current;
+        if (ctx.state === 'suspended') void ctx.resume();
+
+        const beep = (freq: number, offset: number, dur: number) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + dur);
+        };
+        beep(660, 0, 0.22);
+        if (doubleTone) beep(880, 0.22, 0.34);
+      } catch {
+        // Silent fallback
+      }
+    },
+    [soundEnabled]
+  );
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setTimerRemaining((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          playChime(true);
+          return 0;
+        }
+        const nextVal = prev - 1;
+        if (slideMeta.milestones) {
+          for (const m of slideMeta.milestones) {
+            if (nextVal === m.at) playChime(false);
+          }
+        }
+        return nextVal;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning, slideMeta, playChime]);
+
+  const goToSlide = useCallback((target: number, startStep = 0) => {
+    const clamped = Math.max(1, Math.min(DECK_CONFIG.slides.length, target));
+    const meta = DECK_CONFIG.slides[clamped - 1];
+    setTimerRunning(false);
+    setCurrentSlide(clamped);
+    setCurrentStep(Math.max(0, Math.min(meta.steps, startStep)));
+    setTimerRemaining(meta.timer);
+    setCustomTimerLabel(null);
+  }, []);
+
+  const nextStep = useCallback(() => {
+    if (currentStep < slideMeta.steps) {
+      setCurrentStep((s) => s + 1);
+    } else if (currentSlide < DECK_CONFIG.slides.length) {
+      goToSlide(currentSlide + 1, 0);
+    }
+  }, [currentStep, slideMeta.steps, currentSlide, goToSlide]);
+
+  const prevStep = useCallback(() => {
+    if (currentStep > 0) {
+      setCurrentStep((s) => s - 1);
+    } else if (currentSlide > 1) {
+      const prevMeta = DECK_CONFIG.slides[currentSlide - 2];
+      goToSlide(currentSlide - 1, prevMeta.steps);
+    }
+  }, [currentStep, currentSlide, goToSlide]);
+
+  const startTimer = useCallback(
+    (seconds?: number, label?: string) => {
+      if (typeof seconds === 'number') {
+        setTimerRemaining(seconds);
+      } else if (timerRemaining <= 0) {
+        setTimerRemaining(slideMeta.timer);
+      }
+      setCustomTimerLabel(label ?? null);
+      setTimerRunning(true);
+    },
+    [timerRemaining, slideMeta.timer]
+  );
+
+  const toggleTimer = useCallback(() => {
+    if (timerRunning) setTimerRunning(false);
+    else startTimer();
+  }, [timerRunning, startTimer]);
+
+  const resetTimer = useCallback(() => {
+    setTimerRunning(false);
+    setTimerRemaining(slideMeta.timer);
+    setCustomTimerLabel(null);
+  }, [slideMeta.timer]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }, []);
+
+  const submitShellCommand = useCallback((code: string) => {
+    const res = runCode(shellSessionRef.current, code);
+    const id = nextLogIdRef.current++;
+    setShellLogs((prev) => [
+      ...prev,
+      { id, kind: 'cmd', cmd: code, outputs: res.outputs, error: res.error }
+    ]);
+    setEnvTick((t) => t + 1);
+  }, []);
+
+  const runShellLines = useCallback((lines: string[], resetFirst = false) => {
+    setShellOpen(true);
+    const newLogs: ShellLogEntry[] = [];
+    if (resetFirst) {
+      shellSessionRef.current = createSession();
+      newLogs.push({ id: nextLogIdRef.current++, kind: 'sys', text: '--- Phiên kiểm chứng mới ---' });
+    }
+    for (const line of lines) {
+      const res = runCode(shellSessionRef.current, line);
+      newLogs.push({
+        id: nextLogIdRef.current++,
+        kind: 'cmd',
+        cmd: line,
+        outputs: res.outputs,
+        error: res.error
+      });
+    }
+    setShellLogs((prev) => [...prev, ...newLogs]);
+    setEnvTick((t) => t + 1);
+  }, []);
+
+  const runCurrentSlideShell = useCallback(() => {
+    if (slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0) {
+      runShellLines(slideMeta.shellSnippets, true);
+    }
+  }, [slideMeta.shellSnippets, runShellLines]);
+
+  const resetShellEnv = useCallback(() => {
+    shellSessionRef.current = createSession();
+    setShellLogs((prev) => [
+      ...prev,
+      { id: nextLogIdRef.current++, kind: 'sys', text: 'Đã xóa toàn bộ biến trong RAM.' }
+    ]);
+    setEnvTick((t) => t + 1);
+  }, []);
+
+  const clearShellLogs = useCallback(() => {
+    setShellLogs([]);
+  }, []);
+
+  useEffect(() => {
+    function handleDocClick(e: MouseEvent) {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest?.('button');
+      if (btn) btn.blur();
+    }
+    document.addEventListener('click', handleDocClick);
+    return () => document.removeEventListener('click', handleDocClick);
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      const active = document.activeElement as HTMLElement | null;
+      const isTyping =
+        active &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable);
+
+      if (e.key === 'Escape') {
+        if (shellOpen) setShellOpen(false);
+        else if (hudPinned) setHudPinned(false);
+        return;
+      }
+
+      if (isTyping) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextStep();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevStep();
+      } else if (e.key === 'PageDown') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1, 0);
+      } else if (e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1, 0);
+      } else if ((e.key === 'p' || e.key === 'P') && e.shiftKey) {
+        e.preventDefault();
+        runCurrentSlideShell();
+      } else if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        setShellOpen((o) => !o);
+      } else if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        setHudPinned((p) => !p);
+      } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [shellOpen, hudPinned, nextStep, prevStep, goToSlide, currentSlide, runCurrentSlideShell, toggleFullscreen]);
+
+  let milestoneLabel = customTimerLabel ?? slideMeta.label;
+  if (!customTimerLabel && slideMeta.milestones) {
+    for (const m of slideMeta.milestones) {
+      if (timerRemaining <= m.at) milestoneLabel = m.text;
+    }
+  }
+
+  const slideProps = {
+    step: currentStep,
+    setStep: setCurrentStep,
+    runShell: runShellLines,
+    startTimer,
+    timerRemaining
+  };
+
+  function renderSlide() {
+    switch (currentSlide) {
+      case 1:  return <Slide01Cover />;
+      case 2:  return <Slide02Outline onJumpSlide={(id) => goToSlide(id, 0)} />;
+      case 3:  return <Slide03OpeningCode {...slideProps} />;
+      case 4:  return <Slide04OpeningCircle {...slideProps} />;
+      case 5:  return <SlideSectionDivider sectionLabel="PHẦN 1" title="BIẾN VÀ LỆNH GÁN" />;
+      case 6:  return <Slide06VarConcept {...slideProps} />;
+      case 7:  return <Slide07RamBox {...slideProps} />;
+      case 8:  return <Slide08AssignBasic {...slideProps} />;
+      case 9:  return <Slide09AssignMultiUpdate {...slideProps} />;
+      case 10: return <Slide10NamingRules {...slideProps} />;
+      case 11: return <Slide11KeywordsChecker {...slideProps} />;
+      case 12: return <Slide12Exercise1Names {...slideProps} />;
+      case 13: return <Slide13Exercise1Values {...slideProps} />;
+      case 14: return <SlideSectionDivider sectionLabel="PHẦN 2" title="PHÉP TOÁN CƠ BẢN" />;
+      case 15: return <Slide15Marbles {...slideProps} />;
+      case 16: return <Slide16Operators7 {...slideProps} />;
+      case 17: return <Slide17Priority {...slideProps} />;
+      case 18: return <Slide18Strings {...slideProps} />;
+      case 19: return <Slide19Exercise2Expr {...slideProps} />;
+      case 20: return <Slide20Quiz {...slideProps} />;
+      case 21: return <Slide21MathMorph {...slideProps} />;
+      case 22: return <Slide22TimeConversion {...slideProps} />;
+      case 23: return <Slide23SummaryHomework />;
+      default: return <Slide01Cover />;
+    }
+  }
+
+  return (
+    <>
+      <SlideStage
+        currentSlide={currentSlide}
+        totalSlides={DECK_CONFIG.slides.length}
+        currentStep={currentStep}
+        totalSteps={slideMeta.steps}
+      >
+        {renderSlide()}
+      </SlideStage>
+
+      <PresenterHud
+        currentSlide={currentSlide}
+        pinned={hudPinned}
+        timerRemaining={timerRemaining}
+        timerRunning={timerRunning}
+        milestoneLabel={milestoneLabel}
+        soundEnabled={soundEnabled}
+        shellOpen={shellOpen}
+        hasSlideSnippet={Boolean(slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0)}
+        onPrevStep={prevStep}
+        onNextStep={nextStep}
+        onSelectSlide={(id) => goToSlide(id, 0)}
+        onToggleTimer={toggleTimer}
+        onResetTimer={resetTimer}
+        onToggleSound={() => setSoundEnabled((s) => !s)}
+        onToggleShell={() => setShellOpen((o) => !o)}
+        onRunSlideSnippet={runCurrentSlideShell}
+        onToggleFullscreen={toggleFullscreen}
+        onTogglePin={() => setHudPinned((p) => !p)}
+      />
+
+      <PythonShellDrawer
+        open={shellOpen}
+        env={shellSessionRef.current.env}
+        logs={shellLogs}
+        onClose={() => setShellOpen(false)}
+        onSubmitCommand={submitShellCommand}
+        onRunLines={runShellLines}
+        onResetEnv={resetShellEnv}
+        onClearLogs={clearShellLogs}
+      />
+    </>
+  );
+}
