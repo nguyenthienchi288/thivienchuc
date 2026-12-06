@@ -72,12 +72,30 @@ export interface QuizQuestionItem {
   shell: string[];
 }
 
+export interface WorksheetCenterItem {
+  lead: string;
+  text: string;
+  mono?: boolean;
+}
+
+export interface WorksheetGuideConfig {
+  slideTitle: string;
+  faceLabel: string;
+  sheetTitle: string;
+  sgkRef: string;
+  sideItems: string[];
+  centerItems: WorksheetCenterItem[];
+}
+
 export interface SlideProps {
   step: number;
   setStep: (step: number) => void;
   runShell: (lines: string[], resetFirst?: boolean) => void;
   startTimer: (seconds?: number, label?: string) => void;
   timerRemaining: number;
+  timerRunning: boolean;
+  toggleTimer: () => void;
+  resetTimer: () => void;
 }
 
 export const DECK_CONFIG = {
@@ -88,6 +106,7 @@ export const DECK_CONFIG = {
   autoHideHud: true,
   showSlideNumber: true,
   showKeywordsSlide: true,
+  showInlineWorksheetTimer: true,
   enableVisualAnimations: true,
   animationSpeed: 1,
 
@@ -163,6 +182,66 @@ export const DECK_CONFIG = {
       note: 'Dấu = là lệnh gán, khác dấu bằng Toán học.'
     }
   ] as ConveyorModeItem[],
+
+  worksheetGuides: {
+    guide1: {
+      slideTitle: 'Hướng dẫn Phiếu học tập số 1 (Mặt 1)',
+      faceLabel: 'MẶT 1',
+      sheetTitle: 'PHIẾU HỌC TẬP SỐ 1 — BIẾN, LỆNH GÁN & TÊN BIẾN',
+      sgkRef: 'SGK trang 91–93 | Thang 10đ',
+      sideItems: ['Câu 1: Hợp lệ / Lỗi', 'Câu 2: x = ? ; y = ?', 'Câu 3: a = ? ; b = ?'],
+      centerItems: [
+        { lead: 'Câu 1 (4đ):', text: 'Chọn tên biến hợp lệ & giải thích lỗi', mono: false },
+        { lead: 'Câu 2 (3đ):', text: 'x = 10; y = x**2 - 1; x = x / 2 + y', mono: true },
+        { lead: 'Câu 3 (3đ):', text: 'a, b = 2, 3; a, b = a+b, a-b', mono: true }
+      ]
+    } as WorksheetGuideConfig,
+    guide2: {
+      slideTitle: 'Hướng dẫn Phiếu học tập số 2 (Mặt 2)',
+      faceLabel: 'MẶT 2',
+      sheetTitle: 'Lật sang MẶT 2 — CÁC PHÉP TOÁN CƠ BẢN & ƯU TIÊN',
+      sgkRef: 'SGK trang 93–94 | Thang 10đ',
+      sideItems: ['NV 1: /, //, %, **', 'NV 2: Đúng / Sai', 'NV 3: Xâu +, *'],
+      centerItems: [
+        { lead: 'NV 1 (3đ):', text: 'Tính 14/4, 14//4, 14%4, 2**3', mono: true },
+        { lead: 'NV 2 (4đ):', text: 'Đúng/Sai biểu thức & chỉ rõ lỗi', mono: false },
+        { lead: 'NV 3 (3đ):', text: 'Kết quả xâu ""*20+"010" và "10"+"0"*5', mono: true }
+      ]
+    } as WorksheetGuideConfig,
+    peerCriteria: [
+      { num: '[1]', text: 'Tự lực cá nhân (đủ nháp 2 mép)' },
+      { num: '[2]', text: 'Hợp tác cặp đôi (đủ cột giữa)' },
+      { num: '[3]', text: 'Chấm chéo khách quan (thang 10đ)' }
+    ],
+    phaseConfig: {
+      totalSeconds: 240,
+      phase1Seconds: 60,
+      phase2Seconds: 180
+    }
+  },
+
+  marbleDivision: {
+    context: 'Chia 14 viên bi vào các khay (mỗi khay 4 chỗ)',
+    cards: [
+      { stepIndex: 1, expr: '14 // 4 = 3', caption: 'Thương nguyên (số khay đầy)', tone: 'blue' as const },
+      { stepIndex: 2, expr: '14 % 4 = 2', caption: 'Số dư (số bi lẻ)', tone: 'amber' as const },
+      { stepIndex: 3, expr: '14 / 4 = 3.5', caption: 'Chia thực (tổng số khay)', tone: 'blue' as const }
+    ]
+  },
+
+  priorityDemo: {
+    tiers: [
+      { num: '1', label: 'Ngoặc tròn', op: '( )', dir: '', highlight: false },
+      { num: '2', label: 'Lũy thừa', op: '**', dir: 'Phải → Trái', highlight: true },
+      { num: '3', label: '', op: '*  /  //  %', dir: 'Trái → Phải', highlight: false },
+      { num: '4', label: '', op: '+  -', dir: 'Trái → Phải', highlight: false }
+    ],
+    exampleHeading: 'Ví dụ: Lũy thừa ** tính từ Phải sang Trái',
+    step1Label: 'Bước 1: Tính phải trước',
+    step2Label: 'Bước 2: 2 ** 3 = 8',
+    wrongTag: '[ SAI nếu tính trái trước ]',
+    wrongExpr: '(4 ** 2) ** 3  =  16 ** 3  =  4096'
+  },
 
   commonKeywords: ['if', 'else', 'for', 'while', 'return', 'global', 'True', 'False', 'None', 'def'],
 
@@ -249,7 +328,7 @@ export const DECK_CONFIG = {
     {
       key: 'guide1',
       title: 'Hướng dẫn Phiếu học tập số 1 (Mặt 1)',
-      steps: 1,
+      steps: 2,
       timer: 240,
       label: 'Cá nhân (1p)',
       milestones: [{ at: 180, text: 'Cặp đôi (3p)' }]
@@ -308,7 +387,7 @@ export const DECK_CONFIG = {
     {
       key: 'guide2',
       title: 'Hướng dẫn Phiếu học tập số 2 (Mặt 2)',
-      steps: 1,
+      steps: 2,
       timer: 240,
       label: 'Cá nhân (1p)',
       milestones: [{ at: 180, text: 'Cặp đôi (3p)' }]
@@ -316,10 +395,10 @@ export const DECK_CONFIG = {
     {
       key: 'marbles',
       title: 'Chia khay bi: /, // và %',
-      steps: 2,
+      steps: 3,
       timer: 180,
       label: 'Khay bi',
-      shellSnippets: ['14 / 4', '14 // 4', '14 % 4']
+      shellSnippets: ['14 // 4', '14 % 4', '14 / 4']
     },
     {
       key: 'ops7',

@@ -1,108 +1,387 @@
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import {
+  DECK_CONFIG,
+  getSpringTransition,
+  type WorksheetCenterItem
+} from '../../config/deckConfig';
+
 interface WorksheetLayoutVisualProps {
+  slideTitle: string;
   faceLabel: string;
+  sheetTitle: string;
   sgkRef: string;
-  reminderText: string;
+  sideItems: string[];
+  centerItems: WorksheetCenterItem[];
+  activePhase: number;
+  onSelectPhase: (phase: number) => void;
+  timerRemaining: number;
+  timerRunning: boolean;
+  onToggleTimer: () => void;
+  onResetTimer: () => void;
 }
 
-function DraftLinesSvg() {
-  return (
-    <svg viewBox="0 0 240 58" className="w-full max-w-[240px] h-auto mt-1" aria-hidden="true">
-      <line x1="6" y1="12" x2="234" y2="12" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
-      <line x1="6" y1="30" x2="205" y2="30" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
-      <line x1="6" y1="48" x2="175" y2="48" stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
+function formatTime(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
 function FlowArrowSvg({ color }: { color: string }) {
   return (
-    <svg viewBox="0 0 54 28" className="hidden md:block w-12 h-7 shrink-0" aria-hidden="true">
+    <svg viewBox="0 0 54 28" className="hidden md:block w-11 h-7 shrink-0" aria-hidden="true">
       <line x1="2" y1="14" x2="38" y2="14" stroke={color} strokeWidth="5" strokeLinecap="round" />
       <polygon points="34,4 52,14 34,24" fill={color} />
     </svg>
   );
 }
 
-export function WorksheetLayoutVisual({
-  faceLabel,
-  sgkRef,
-  reminderText
-}: WorksheetLayoutVisualProps) {
+function ConvergeArrowSvg({ direction }: { direction: 'right' | 'left' }) {
   return (
-    <div className="flex flex-col gap-5 w-full">
-      {/* A4 3-Column Sheet Simulation */}
-      <div className="w-full bg-white border-2 border-slate-300 rounded-3xl shadow-sm overflow-hidden">
-        <div className="bg-slate-100 border-b-2 border-slate-200 px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="px-5 py-1 rounded-xl bg-blue-700 text-white text-[24px] md:text-[38px] font-extrabold leading-tight">
+    <svg viewBox="0 0 56 36" className="w-14 h-9" aria-hidden="true">
+      {direction === 'right' ? (
+        <>
+          <line x1="4" y1="18" x2="36" y2="18" stroke="#1D4ED8" strokeWidth="6" strokeLinecap="round" />
+          <polygon points="32,5 54,18 32,31" fill="#1D4ED8" />
+        </>
+      ) : (
+        <>
+          <line x1="52" y1="18" x2="20" y2="18" stroke="#1D4ED8" strokeWidth="6" strokeLinecap="round" />
+          <polygon points="24,5 2,18 24,31" fill="#1D4ED8" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function WorksheetLayoutVisual({
+  slideTitle,
+  faceLabel,
+  sheetTitle,
+  sgkRef,
+  sideItems,
+  centerItems,
+  activePhase,
+  onSelectPhase,
+  timerRemaining,
+  timerRunning,
+  onToggleTimer,
+  onResetTimer
+}: WorksheetLayoutVisualProps) {
+  const anim = DECK_CONFIG.enableVisualAnimations;
+  const { totalSeconds, phase1Seconds, phase2Seconds } = DECK_CONFIG.worksheetGuides.phaseConfig;
+  const switchThreshold = totalSeconds - phase1Seconds; // 180s
+  const prevRemainingRef = useRef(timerRemaining);
+
+  useEffect(() => {
+    if (prevRemainingRef.current > switchThreshold && timerRemaining <= switchThreshold && timerRunning) {
+      onSelectPhase(1);
+    }
+    prevRemainingRef.current = timerRemaining;
+  }, [timerRemaining, timerRunning, switchThreshold, onSelectPhase]);
+
+  const elapsed = Math.max(0, Math.min(totalSeconds, totalSeconds - timerRemaining));
+  const phase1FillPct = Math.min(100, (elapsed / phase1Seconds) * 100);
+  const phase2FillPct =
+    elapsed <= phase1Seconds ? 0 : Math.min(100, ((elapsed - phase1Seconds) / phase2Seconds) * 100);
+
+  const isTimeUp = timerRemaining === 0;
+  const isPhase2Timer = timerRemaining <= switchThreshold && timerRemaining > 0;
+
+  const timerPhaseText = isTimeUp
+    ? 'Hết giờ'
+    : isPhase2Timer
+      ? 'Pha 2: Cặp đôi'
+      : 'Pha 1: Cá nhân';
+
+  const timerBadgeCls = isTimeUp
+    ? 'bg-amber-100 text-[#B45309] border border-amber-300'
+    : isPhase2Timer
+      ? 'bg-emerald-50 text-[#047857] border border-emerald-300'
+      : 'bg-blue-50 text-[#1D4ED8] border border-blue-200';
+
+  const timerDigitsCls = isTimeUp
+    ? 'text-[#B45309]'
+    : isPhase2Timer
+      ? 'text-[#047857]'
+      : 'text-[#1D4ED8]';
+
+  const isSideSpotlight = activePhase === 0;
+  const isCenterSpotlight = activePhase === 1;
+  const isPeerPhase = activePhase >= 2;
+
+  const phaseButtons = [
+    { idx: 0, label: '1p Cá nhân' },
+    { idx: 1, label: '3p Cặp đôi' },
+    { idx: 2, label: '2p Chấm chéo' }
+  ];
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col justify-between gap-4">
+      {/* Row 1: Slide Title + Sleek Compact Inline Countdown Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-3.5 border-b border-slate-200">
+        <h1 className="text-[28px] md:text-[50px] font-extrabold leading-[1.1] text-slate-900">
+          {slideTitle}
+        </h1>
+
+        {DECK_CONFIG.showInlineWorksheetTimer && (
+          <div className="min-h-[70px] bg-[#F8FAFC] border-2 border-[#CBD5E1] rounded-2xl px-4 py-1.5 flex flex-wrap items-center gap-3 shrink-0">
+            <span
+              className={`text-[18px] md:text-[26px] font-extrabold px-3.5 py-1 rounded-xl whitespace-nowrap leading-tight ${timerBadgeCls}`}
+            >
+              {timerPhaseText}
+            </span>
+
+            <span
+              className={`font-mono text-[28px] md:text-[42px] font-extrabold tabular-nums leading-none min-w-[126px] text-center ${timerDigitsCls}`}
+            >
+              {formatTime(timerRemaining)}
+            </span>
+
+            <button
+              type="button"
+              onClick={onToggleTimer}
+              className={`px-4 py-1.5 rounded-xl text-[18px] md:text-[24px] font-extrabold whitespace-nowrap transition-colors ${
+                timerRunning
+                  ? 'bg-[#B45309] hover:bg-amber-600 text-white'
+                  : 'bg-[#1D4ED8] hover:bg-blue-600 text-white'
+              }`}
+            >
+              {timerRunning ? 'Tạm dừng' : 'Bắt đầu'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onResetTimer();
+                onSelectPhase(0);
+              }}
+              className="px-3.5 py-1.5 rounded-xl text-[18px] md:text-[24px] font-bold bg-white border-2 border-slate-300 text-slate-700 hover:bg-slate-100 whitespace-nowrap transition-colors"
+            >
+              Đặt lại
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Row 2: Simulated A4 3-Column Worksheet Frame + 6px Progress Strip */}
+      <div className="flex-1 min-h-0 flex flex-col bg-white border-2 border-slate-300 rounded-3xl shadow-sm overflow-hidden">
+        {/* Sheet Header */}
+        <div className="bg-slate-100 border-b-2 border-slate-200 px-7 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <span className="px-4 py-0.5 rounded-xl bg-[#1D4ED8] text-white text-[20px] md:text-[32px] font-extrabold leading-tight">
               {faceLabel}
             </span>
-            <span className="text-[24px] md:text-[40px] font-bold text-slate-800 leading-tight">
-              {reminderText}
+            <span className="text-[20px] md:text-[32px] font-extrabold text-slate-900 leading-tight">
+              {sheetTitle}
             </span>
           </div>
 
-          <span className="text-[24px] md:text-[40px] font-extrabold text-blue-700 leading-tight">
+          <span className="text-[20px] md:text-[32px] font-extrabold text-[#1D4ED8] leading-tight">
             {sgkRef}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-[0.82fr_1.36fr_0.82fr] gap-5 p-5 bg-slate-50/70">
-          {/* Column 1: Individual 1 */}
-          <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white px-5 py-4 flex flex-col items-center justify-center text-center gap-2.5">
-            <div className="text-[26px] md:text-[42px] font-extrabold text-slate-800 leading-tight">
-              Cá nhân 1
+        {/* 3 Columns with Phase Spotlight & Converging Arrows */}
+        <div className="flex-1 min-h-0 relative grid grid-cols-1 md:grid-cols-[0.76fr_1.48fr_0.76fr] gap-4 p-5 bg-slate-50/70 items-stretch">
+          {/* Left Column: NHÁP CÁ NHÂN 1 (1p) */}
+          <div
+            onClick={() => onSelectPhase(0)}
+            className={`cursor-pointer rounded-2xl px-5 py-4 flex flex-col justify-between gap-3 transition-all duration-200 ${
+              isSideSpotlight
+                ? 'border-[3px] border-[#1D4ED8] bg-blue-50/70 opacity-100 shadow-sm'
+                : isPeerPhase
+                  ? 'border-2 border-emerald-600/50 bg-white opacity-95'
+                  : 'border-2 border-dashed border-slate-300 bg-white opacity-75'
+            }`}
+          >
+            <div className="text-center pb-2 border-b border-slate-200">
+              <div
+                className={`text-[20px] md:text-[30px] font-extrabold leading-tight ${
+                  isSideSpotlight ? 'text-[#1D4ED8]' : 'text-slate-700'
+                }`}
+              >
+                NHÁP CÁ NHÂN 1 (1p)
+              </div>
             </div>
-            <span className="px-4 py-1 rounded-xl bg-slate-100 border border-slate-300 text-[22px] md:text-[36px] font-bold text-slate-700 leading-tight">
-              1 phút
-            </span>
-            <DraftLinesSvg />
+
+            <div className="flex-1 flex flex-col justify-center gap-2.5">
+              {sideItems.map((line) => (
+                <div
+                  key={line}
+                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[30px] font-mono font-bold text-slate-800 leading-tight"
+                >
+                  {line}
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Center Column: Pair Consensus */}
-          <div className="rounded-2xl border-[3px] border-blue-700 bg-blue-50/85 px-6 py-4 flex flex-col items-center justify-center text-center gap-2.5">
-            <div className="text-[30px] md:text-[50px] font-extrabold text-blue-700 leading-tight">
-              Thống nhất bàn
+          {/* Center Column: KẾT QUẢ THỐNG NHẤT CÙNG BÀN (3p) */}
+          <div
+            onClick={() => onSelectPhase(1)}
+            className={`cursor-pointer rounded-2xl px-6 py-4 flex flex-col justify-between gap-3 transition-all duration-200 ${
+              isCenterSpotlight
+                ? 'border-[3px] border-[#1D4ED8] bg-[#EFF6FF] opacity-100 shadow-md'
+                : isPeerPhase
+                  ? 'border-[3px] border-[#047857] bg-emerald-50/40 opacity-100'
+                  : 'border-2 border-slate-300 bg-white opacity-45'
+            }`}
+          >
+            <div className="text-center pb-2 border-b border-blue-200/80">
+              <div
+                className={`text-[22px] md:text-[34px] font-extrabold leading-tight ${
+                  isPeerPhase ? 'text-[#047857]' : 'text-[#1D4ED8]'
+                }`}
+              >
+                KẾT QUẢ THỐNG NHẤT CÙNG BÀN (3p)
+              </div>
             </div>
-            <span className="px-5 py-1 rounded-xl bg-blue-700 text-white text-[24px] md:text-[40px] font-extrabold leading-tight">
-              3 phút
-            </span>
-            <div className="text-[22px] md:text-[36px] font-bold text-slate-700 leading-tight">
-              Chốt đáp án cặp đôi vào cột giữa
+
+            <div className="flex-1 flex flex-col justify-center gap-3">
+              {centerItems.map((item) => (
+                <div
+                  key={item.lead}
+                  className="rounded-xl bg-white border border-slate-200 px-5 py-3 text-[20px] md:text-[34px] leading-[1.26] text-slate-900"
+                >
+                  <span className="font-extrabold text-[#1D4ED8] mr-2">{item.lead}</span>
+                  <span className={item.mono ? 'font-mono font-bold' : 'font-bold'}>
+                    {item.text}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Column 3: Individual 2 */}
-          <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white px-5 py-4 flex flex-col items-center justify-center text-center gap-2.5">
-            <div className="text-[26px] md:text-[42px] font-extrabold text-slate-800 leading-tight">
-              Cá nhân 2
+          {/* Right Column: NHÁP CÁ NHÂN 2 (1p) */}
+          <div
+            onClick={() => onSelectPhase(0)}
+            className={`cursor-pointer rounded-2xl px-5 py-4 flex flex-col justify-between gap-3 transition-all duration-200 ${
+              isSideSpotlight
+                ? 'border-[3px] border-[#1D4ED8] bg-blue-50/70 opacity-100 shadow-sm'
+                : isPeerPhase
+                  ? 'border-2 border-emerald-600/50 bg-white opacity-95'
+                  : 'border-2 border-dashed border-slate-300 bg-white opacity-75'
+            }`}
+          >
+            <div className="text-center pb-2 border-b border-slate-200">
+              <div
+                className={`text-[20px] md:text-[30px] font-extrabold leading-tight ${
+                  isSideSpotlight ? 'text-[#1D4ED8]' : 'text-slate-700'
+                }`}
+              >
+                NHÁP CÁ NHÂN 2 (1p)
+              </div>
             </div>
-            <span className="px-4 py-1 rounded-xl bg-slate-100 border border-slate-300 text-[22px] md:text-[36px] font-bold text-slate-700 leading-tight">
-              1 phút
-            </span>
-            <DraftLinesSvg />
+
+            <div className="flex-1 flex flex-col justify-center gap-2.5">
+              {sideItems.map((line) => (
+                <div
+                  key={line}
+                  className="rounded-xl bg-white/90 border border-slate-200 px-3.5 py-2.5 text-[18px] md:text-[30px] font-mono font-bold text-slate-800 leading-tight"
+                >
+                  {line}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Converging SVG Arrows during Pha 2 (3p Cặp đôi) */}
+          {isCenterSpotlight && (
+            <>
+              <motion.div
+                initial={anim ? { opacity: 0, x: -12 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                transition={getSpringTransition()}
+                className="hidden md:block absolute left-[calc(25.3%-24px)] top-1/2 -translate-y-1/2 z-10 pointer-events-none"
+              >
+                <ConvergeArrowSvg direction="right" />
+              </motion.div>
+
+              <motion.div
+                initial={anim ? { opacity: 0, x: 12 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                transition={getSpringTransition()}
+                className="hidden md:block absolute right-[calc(25.3%-24px)] top-1/2 -translate-y-1/2 z-10 pointer-events-none"
+              >
+                <ConvergeArrowSvg direction="left" />
+              </motion.div>
+            </>
+          )}
+        </div>
+
+        {/* Ultra-thin 6px Dual-Segment Progress Bar (1/4 Phase 1 + 3/4 Phase 2) */}
+        <div
+          className="w-full h-[6px] flex bg-slate-200 overflow-hidden shrink-0"
+          aria-label="Tiến trình thời gian Phiếu học tập"
+        >
+          <div className="w-1/4 h-full bg-blue-100 border-r-2 border-white">
+            <div
+              className="h-full bg-[#1D4ED8] transition-all duration-300"
+              style={{ width: `${phase1FillPct}%` }}
+            />
+          </div>
+          <div className="w-3/4 h-full bg-emerald-100">
+            <div
+              className="h-full bg-[#047857] transition-all duration-300"
+              style={{ width: `${phase2FillPct}%` }}
+            />
           </div>
         </div>
       </div>
 
-      {/* 3-Milestone Timeline */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
-        <div className="rounded-2xl border-2 border-slate-300 bg-slate-100 px-6 py-3 text-center text-[26px] md:text-[44px] font-extrabold text-slate-900 leading-tight">
-          1p Cá nhân
-        </div>
+      {/* Row 3: Interactive 3-Phase Selector Pills */}
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3 shrink-0">
+        {phaseButtons.map((btn, i) => {
+          const isActive = activePhase === btn.idx;
+          const activeStyles =
+            btn.idx === 0
+              ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-sm'
+              : btn.idx === 1
+                ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white shadow-sm'
+                : 'bg-[#047857] border-[#047857] text-white shadow-sm';
+          const idleStyles =
+            btn.idx === 0
+              ? 'bg-slate-100 border-slate-300 text-slate-800 hover:border-[#1D4ED8]'
+              : btn.idx === 1
+                ? 'bg-blue-50 border-blue-300 text-[#1D4ED8] hover:border-[#1D4ED8]'
+                : 'bg-emerald-50 border-emerald-300 text-[#047857] hover:border-[#047857]';
 
-        <FlowArrowSvg color="#1D4ED8" />
-
-        <div className="rounded-2xl border-2 border-blue-700 bg-blue-50 px-6 py-3 text-center text-[26px] md:text-[44px] font-extrabold text-blue-700 leading-tight">
-          3p Cặp đôi
-        </div>
-
-        <FlowArrowSvg color="#047857" />
-
-        <div className="rounded-2xl border-2 border-emerald-700 bg-emerald-50 px-6 py-3 text-center text-[26px] md:text-[44px] font-extrabold text-emerald-700 leading-tight">
-          2p Chấm chéo
-        </div>
+          return (
+            <div key={btn.idx} className="contents">
+              <button
+                type="button"
+                onClick={() => onSelectPhase(btn.idx)}
+                className={`rounded-2xl border-2 px-5 py-2.5 text-center text-[22px] md:text-[38px] font-extrabold leading-tight transition-colors ${
+                  isActive ? activeStyles : idleStyles
+                }`}
+              >
+                {btn.label}
+              </button>
+              {i < 2 && <FlowArrowSvg color={i === 0 ? '#1D4ED8' : '#047857'} />}
+            </div>
+          );
+        })}
       </div>
+
+      {/* Row 4: Peer-Grading 3 Criteria Strip (shown on Pha 3: 2p Chấm chéo) */}
+      {isPeerPhase && (
+        <motion.div
+          initial={anim ? { opacity: 0, y: 8 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={getSpringTransition()}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0"
+        >
+          {DECK_CONFIG.worksheetGuides.peerCriteria.map((c) => (
+            <div
+              key={c.num}
+              className="rounded-2xl bg-emerald-50 border-2 border-[#047857]/70 px-5 py-3 text-[20px] md:text-[36px] font-bold leading-[1.2] text-slate-900 flex items-center gap-3"
+            >
+              <span className="font-mono font-extrabold text-[#047857] shrink-0">{c.num}</span>
+              <span>{c.text}</span>
+            </div>
+          ))}
+        </motion.div>
+      )}
     </div>
   );
 }

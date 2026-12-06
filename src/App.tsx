@@ -295,7 +295,10 @@ export default function App() {
     setStep: setCurrentStep,
     runShell: runShellLines,
     startTimer,
-    timerRemaining
+    timerRemaining,
+    timerRunning,
+    toggleTimer,
+    resetTimer
   };
 
   function renderSlide() {

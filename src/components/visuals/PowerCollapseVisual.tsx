@@ -1,96 +1,135 @@
-import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
-import { getSpringTransition } from '../../config/deckConfig';
+import { motion } from 'framer-motion';
+import { DECK_CONFIG, getSpringTransition } from '../../config/deckConfig';
 
 interface PowerCollapseVisualProps {
   step: number;
+  onAdvance: () => void;
 }
 
-export function PowerCollapseVisual({ step }: PowerCollapseVisualProps) {
+function DownArrowSvg({ color }: { color: string }) {
   return (
-    <LayoutGroup id="power-collapse">
-      <div className="flex flex-col justify-center gap-7">
-        <div className="text-[28px] md:text-[50px] font-extrabold text-blue-700">
-          Lũy thừa ** : Phải sang Trái
-        </div>
+    <svg viewBox="0 0 36 34" className="w-8 h-8" aria-hidden="true">
+      <line x1="18" y1="2" x2="18" y2="22" stroke={color} strokeWidth="5" strokeLinecap="round" />
+      <polygon points="8,19 18,32 28,19" fill={color} />
+    </svg>
+  );
+}
 
-        <div className="bg-slate-50 border border-slate-300 border-l-8 border-l-blue-700 rounded-2xl p-8 flex flex-col gap-6">
-          {/* Interactive Collapsing Expression */}
-          <div className="font-mono text-[32px] md:text-[60px] font-extrabold flex items-center flex-wrap gap-3 min-h-[110px]">
-            <AnimatePresence mode="popLayout">
-              {step === 0 && (
-                <motion.div
-                  key="s0"
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={getSpringTransition()}
-                  className="flex items-center gap-3"
-                >
-                  <span className="text-slate-400">4 **</span>
-                  <span className="relative inline-flex flex-col items-center px-5 py-2 rounded-2xl bg-blue-50 border-2 border-blue-700 text-blue-700">
-                    <span>2 ** 3</span>
-                    <svg viewBox="0 0 180 28" className="w-40 h-6 mt-1" aria-hidden="true">
-                      <path
-                        d="M 10 4 Q 90 26 170 4"
-                        fill="none"
-                        stroke="#1D4ED8"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                </motion.div>
-              )}
+export function PowerCollapseVisual({ step, onAdvance }: PowerCollapseVisualProps) {
+  const anim = DECK_CONFIG.enableVisualAnimations;
+  const cfg = DECK_CONFIG.priorityDemo;
 
-              {step === 1 && (
-                <motion.div
-                  key="s1"
-                  layout
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={getSpringTransition()}
-                  className="flex items-center gap-3"
-                >
-                  <span className="text-slate-900">4 **</span>
-                  <motion.span
-                    layoutId="pow-val"
-                    className="px-5 py-1.5 rounded-2xl bg-blue-700 text-white"
-                  >
-                    8
-                  </motion.span>
-                </motion.div>
-              )}
+  return (
+    <div className="flex flex-col justify-center gap-4">
+      <div className="text-[26px] md:text-[44px] font-extrabold text-[#1D4ED8] leading-tight">
+        {cfg.exampleHeading}
+      </div>
 
-              {step >= 2 && (
-                <motion.div
-                  key="s2"
-                  layout
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={getSpringTransition()}
-                  className="text-blue-700 md:text-[64px]"
-                >
-                  = 65536
-                </motion.div>
-              )}
-            </AnimatePresence>
+      {/* Persistent 3-Tier Top-Down Tree Card */}
+      <div
+        onClick={onAdvance}
+        className="cursor-pointer bg-slate-50 border border-slate-300 border-l-8 border-l-[#1D4ED8] rounded-2xl px-8 py-6 flex flex-col gap-2.5"
+      >
+        {/* Row 1 (ALWAYS visible): Original expression 4 ** 2 ** 3 + under-brace on 2 ** 3 */}
+        <div className="flex items-start gap-4 flex-wrap">
+          <div className="flex items-start">
+            <span className="md:w-[195px] font-mono text-[32px] md:text-[56px] font-extrabold text-slate-900 leading-none pt-1">
+              4  **
+            </span>
+
+            <div className="flex flex-col items-center">
+              <span className="px-4 py-1 rounded-xl bg-blue-50 border-2 border-[#1D4ED8] font-mono text-[32px] md:text-[56px] font-extrabold text-[#1D4ED8] leading-none whitespace-nowrap">
+                2  **  3
+              </span>
+              <svg viewBox="0 0 210 24" className="w-48 h-6 mt-1" aria-hidden="true">
+                <path
+                  d="M 8 4 C 8 14, 24 14, 52 14 L 94 14 C 101 14, 105 20, 105 22 C 105 20, 109 14, 116 14 L 158 14 C 186 14, 202 14, 202 4"
+                  fill="none"
+                  stroke="#1D4ED8"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
           </div>
 
-          {/* Step 3: Wrong-order comparison with red strikethrough */}
-          {step >= 3 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 0.72, y: 0 }}
-              transition={getSpringTransition()}
-              className="pt-4 border-t border-slate-200 font-mono text-[26px] md:text-[50px] font-bold text-red-700 line-through decoration-4"
-            >
-              (4 ** 2) ** 3 = 4096
-            </motion.div>
-          )}
+          <span className="text-[20px] md:text-[32px] font-extrabold text-[#1D4ED8] pt-2 leading-tight whitespace-nowrap">
+            {cfg.step1Label}
+          </span>
         </div>
+
+        {/* Row 2 (Step >= 1): Vertical arrow + aligned 4 ** [8] */}
+        {step >= 1 && (
+          <motion.div
+            initial={anim ? { opacity: 0, y: -8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={getSpringTransition()}
+            className="flex flex-col gap-2"
+          >
+            <div className="flex items-center">
+              <span className="md:w-[195px] hidden md:inline-block" />
+              <div className="w-48 flex justify-center">
+                <DownArrowSvg color="#1D4ED8" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex items-center">
+                <span className="md:w-[195px] font-mono text-[32px] md:text-[56px] font-extrabold text-slate-900 leading-none">
+                  4  **
+                </span>
+                <span className="px-7 py-1 rounded-2xl bg-[#DBEAFE] border-2 border-[#1D4ED8] font-mono text-[32px] md:text-[56px] font-extrabold text-[#1D4ED8] leading-none">
+                  8
+                </span>
+              </div>
+
+              <span className="text-[20px] md:text-[32px] font-bold text-slate-600 leading-tight whitespace-nowrap">
+                {cfg.step2Label}
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Row 3 (Step >= 2): Vertical arrow + = 65536 [ĐÚNG] */}
+        {step >= 2 && (
+          <motion.div
+            initial={anim ? { opacity: 0, y: -8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={getSpringTransition()}
+            className="flex flex-col gap-2 pt-1"
+          >
+            <div className="flex items-center pl-24">
+              <DownArrowSvg color="#047857" />
+            </div>
+
+            <div className="flex items-center gap-5 flex-wrap">
+              <span className="font-mono text-[36px] md:text-[58px] font-extrabold text-[#047857] leading-none">
+                =  65536
+              </span>
+              <span className="px-5 py-1.5 rounded-xl bg-[#047857] text-white text-[22px] md:text-[34px] font-extrabold leading-none">
+                ĐÚNG
+              </span>
+            </div>
+          </motion.div>
+        )}
       </div>
-    </LayoutGroup>
+
+      {/* Step 3: Clean Wrong-Order Comparison Box (NO strikethrough!) */}
+      {step >= 3 && (
+        <motion.div
+          initial={anim ? { opacity: 0, y: 8 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={getSpringTransition()}
+          className="bg-[#FEF2F2] border-2 border-red-200 border-l-[6px] border-l-[#B91C1C] rounded-r-2xl px-6 py-3.5 flex flex-col gap-1"
+        >
+          <span className="text-[20px] md:text-[32px] font-extrabold text-[#B91C1C] leading-tight">
+            {cfg.wrongTag}
+          </span>
+          <span className="font-mono text-[22px] md:text-[40px] font-extrabold text-slate-900 whitespace-nowrap overflow-x-auto leading-tight">
+            {cfg.wrongExpr}
+          </span>
+        </motion.div>
+      )}
+    </div>
   );
 }
