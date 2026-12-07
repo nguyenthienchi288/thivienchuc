@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DECK_CONFIG, getActiveSlides, type QuizAnswerLetter, type SlideKey } from './config/deckConfig';
+import {
+  DECK_CONFIG,
+  getActiveSlides,
+  type QuizAnswerLetter,
+  type QuizScanResultsMap,
+  type SlideKey
+} from './config/deckConfig';
 import { createSession, runCode, type PySession } from './engine/pyShellEngine';
 import { SlideStage } from './components/SlideStage';
 import { PresenterHud } from './components/PresenterHud';
 import { PythonShellDrawer, type ShellLogEntry } from './components/PythonShellDrawer';
 import { CardPrintModal } from './components/CardPrintModal';
+import { DeskScoreboardModal } from './components/WebcamQuizSlide';
 
 import { Slide01Cover } from './slides/Slide01Cover';
 import { Slide02Outline } from './slides/Slide02Outline';
@@ -27,7 +34,6 @@ import { Slide17Priority } from './slides/Slide17Priority';
 import { Slide18Strings } from './slides/Slide18Strings';
 import { Slide19Exercise2Expr } from './slides/Slide19Exercise2Expr';
 import { Slide20Quiz } from './slides/Slide20Quiz';
-import { Slide21MathMorph } from './slides/Slide21MathMorph';
 import { Slide22TimeConversion } from './slides/Slide22TimeConversion';
 import { Slide23SummaryHomework } from './slides/Slide23SummaryHomework';
 
@@ -49,17 +55,28 @@ export default function App() {
   const [, setEnvTick] = useState(0);
 
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scoreboardOpen, setScoreboardOpen] = useState(false);
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [totalDesks, setTotalDesks] = useState(DECK_CONFIG.webcamQuizConfig.defaultTotalDesks);
-  const [quizScanResults, setQuizScanResults] = useState<
-    Record<number, Record<number, QuizAnswerLetter>>
-  >({});
+  const [quizScanResults, setQuizScanResults] = useState<QuizScanResultsMap>({});
 
   const shellSessionRef = useRef<PySession>(createSession());
   const nextLogIdRef = useRef(1);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   const slideMeta = ACTIVE_SLIDES[currentSlide - 1];
+  const activeQuizGroup =
+    slideMeta.key === 'quiz'
+      ? DECK_CONFIG.quizGroups.practice
+      : slideMeta.key === 'time'
+        ? DECK_CONFIG.quizGroups.application
+        : null;
+  const activeQuizQuestion = activeQuizGroup
+    ? activeQuizGroup.questions[
+        Math.min(activeQuizGroup.questions.length - 1, Math.floor(currentStep / 2))
+      ]
+    : null;
+  const currentSlideSnippets = activeQuizQuestion ? activeQuizQuestion.shell : slideMeta.shellSnippets;
 
   const playChime = useCallback(
     (doubleTone: boolean) => {
@@ -121,6 +138,7 @@ export default function App() {
     const meta = ACTIVE_SLIDES[clamped - 1];
     setTimerRunning(false);
     setScannerOpen(false);
+    setScoreboardOpen(false);
     setCurrentSlide(clamped);
     setCurrentStep(Math.max(0, Math.min(meta.steps, startStep)));
     setTimerRemaining(meta.timer);
@@ -216,10 +234,10 @@ export default function App() {
   }, []);
 
   const runCurrentSlideShell = useCallback(() => {
-    if (slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0) {
-      runShellLines(slideMeta.shellSnippets, true);
+    if (currentSlideSnippets && currentSlideSnippets.length > 0) {
+      runShellLines(currentSlideSnippets, true);
     }
-  }, [slideMeta.shellSnippets, runShellLines]);
+  }, [currentSlideSnippets, runShellLines]);
 
   const resetShellEnv = useCallback(() => {
     shellSessionRef.current = createSession();
@@ -235,18 +253,22 @@ export default function App() {
   }, []);
 
   const handleUpdateQuizScanResults = useCallback(
-    (quizIdx: number, next: Record<number, QuizAnswerLetter>) => {
-      setQuizScanResults((prev) => ({ ...prev, [quizIdx]: next }));
+    (resultKey: string, next: Record<number, QuizAnswerLetter>) => {
+      setQuizScanResults((prev) => ({ ...prev, [resultKey]: next }));
     },
     []
   );
 
-  const handleClearQuizScanResults = useCallback((quizIdx: number) => {
+  const handleClearQuizScanResults = useCallback((resultKey: string) => {
     setQuizScanResults((prev) => {
       const copy = { ...prev };
-      delete copy[quizIdx];
+      delete copy[resultKey];
       return copy;
     });
+  }, []);
+
+  const handleClearAllQuizScanResults = useCallback(() => {
+    setQuizScanResults({});
   }, []);
 
   useEffect(() => {
@@ -271,6 +293,7 @@ export default function App() {
 
       if (e.key === 'Escape') {
         if (printModalOpen) setPrintModalOpen(false);
+        else if (scoreboardOpen) setScoreboardOpen(false);
         else if (scannerOpen) setScannerOpen(false);
         else if (shellOpen) setShellOpen(false);
         else if (hudPinned) setHudPinned(false);
@@ -284,17 +307,18 @@ export default function App() {
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
-        slideMeta.key === 'quiz' &&
+        activeQuizGroup !== null &&
         DECK_CONFIG.webcamQuizConfig.enabled &&
-        !printModalOpen
+        !printModalOpen &&
+        !scoreboardOpen
       ) {
         e.preventDefault();
         setScannerOpen((v) => !v);
         return;
       }
 
-      // Pause slide navigation shortcuts while webcam scanner or print modal is open
-      if (scannerOpen || printModalOpen) {
+      // Pause slide navigation shortcuts while webcam scanner, scoreboard, or print modal is open
+      if (scannerOpen || printModalOpen || scoreboardOpen) {
         return;
       }
 
@@ -332,10 +356,11 @@ export default function App() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [
     printModalOpen,
+    scoreboardOpen,
     scannerOpen,
     shellOpen,
     hudPinned,
-    slideMeta.key,
+    activeQuizGroup,
     nextStep,
     prevStep,
     goToSlide,
@@ -393,6 +418,7 @@ export default function App() {
             scannerOpen={scannerOpen}
             onOpenScanner={() => setScannerOpen(true)}
             onCloseScanner={() => setScannerOpen(false)}
+            onOpenScoreboard={() => setScoreboardOpen(true)}
             onOpenPrintModal={() => setPrintModalOpen(true)}
             totalDesks={totalDesks}
             onChangeTotalDesks={setTotalDesks}
@@ -401,8 +427,22 @@ export default function App() {
             onClearQuizScanResults={handleClearQuizScanResults}
           />
         );
-      case 'math-morph':     return <Slide21MathMorph {...slideProps} />;
-      case 'time':           return <Slide22TimeConversion {...slideProps} />;
+      case 'time':
+        return (
+          <Slide22TimeConversion
+            {...slideProps}
+            scannerOpen={scannerOpen}
+            onOpenScanner={() => setScannerOpen(true)}
+            onCloseScanner={() => setScannerOpen(false)}
+            onOpenScoreboard={() => setScoreboardOpen(true)}
+            onOpenPrintModal={() => setPrintModalOpen(true)}
+            totalDesks={totalDesks}
+            onChangeTotalDesks={setTotalDesks}
+            quizScanResults={quizScanResults}
+            onUpdateQuizScanResults={handleUpdateQuizScanResults}
+            onClearQuizScanResults={handleClearQuizScanResults}
+          />
+        );
       case 'summary':        return <Slide23SummaryHomework />;
       default:               return <Slide01Cover />;
     }
@@ -432,7 +472,7 @@ export default function App() {
           shellOpen={shellOpen}
           printModalOpen={printModalOpen}
           showNotebookFrame={showNotebookFrame}
-          hasSlideSnippet={Boolean(slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0)}
+          hasSlideSnippet={Boolean(currentSlideSnippets && currentSlideSnippets.length > 0)}
           onPrevStep={prevStep}
           onNextStep={nextStep}
           onSelectSlide={(id) => goToSlide(id, 0)}
@@ -456,6 +496,14 @@ export default function App() {
           onRunLines={runShellLines}
           onResetEnv={resetShellEnv}
           onClearLogs={clearShellLogs}
+        />
+
+        <DeskScoreboardModal
+          open={scoreboardOpen}
+          totalDesks={totalDesks}
+          quizScanResults={quizScanResults}
+          onClearAllResults={handleClearAllQuizScanResults}
+          onClose={() => setScoreboardOpen(false)}
         />
       </div>
 

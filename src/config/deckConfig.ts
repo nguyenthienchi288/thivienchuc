@@ -21,12 +21,13 @@ export type SlideKey =
   | 'strings'
   | 'ex2-expr'
   | 'quiz'
-  | 'math-morph'
   | 'time'
   | 'summary';
 
 export type QuizAnswerLetter = 'A' | 'B' | 'C' | 'D';
 export type PrintLayoutMode = 'a5-2up' | 'a4-1up';
+export type QuizGroupId = 'practice' | 'application';
+export type QuizScanResultsMap = Record<string, Record<number, QuizAnswerLetter>>;
 
 export interface SlideMilestone {
   at: number;
@@ -73,6 +74,17 @@ export interface QuizQuestionItem {
   ans: 0 | 1 | 2 | 3;
   explain: string;
   shell: string[];
+  codeOptions?: boolean;
+}
+
+export interface QuizGroupConfig {
+  id: QuizGroupId;
+  slideKey: SlideKey;
+  title: string;
+  shortLabel: string;
+  contextBanner?: string;
+  defaultTimerSeconds: number;
+  questions: QuizQuestionItem[];
 }
 
 export interface WorksheetCenterItem {
@@ -165,7 +177,7 @@ export const DECK_CONFIG = {
     { slideKey: 'opening-code' as SlideKey, num: '01', label: 'Khởi động' },
     { slideKey: 'part1' as SlideKey,        num: '02', label: 'Biến & Lệnh gán' },
     { slideKey: 'part2' as SlideKey,        num: '03', label: 'Phép toán cơ bản' },
-    { slideKey: 'quiz' as SlideKey,         num: '04', label: 'Luyện tập & Vận dụng' }
+    { slideKey: 'quiz' as SlideKey,         num: '04', label: 'Luyện tập – Vận dụng' }
   ],
 
   opening: {
@@ -357,44 +369,118 @@ export const DECK_CONFIG = {
     { op: '**', ex: '2 ** 3 = 8' }
   ],
 
-  quizQuestions: [
-    {
-      q: 'Tên biến nào sau đây HỢP LỆ?',
-      opts: ['10Tin', 'ho ten', 'diem_TB', 'tong%1'],
-      ans: 2,
-      explain: 'C: diem_TB gồm chữ cái, dấu _; không đầu bằng số.',
-      shell: ['diem_TB = 9.5', 'print(diem_TB)', '10Tin = 1']
+  quizGroups: {
+    practice: {
+      id: 'practice',
+      slideKey: 'quiz',
+      title: 'Hoạt động 3: Luyện tập (5 câu A/B/C/D)',
+      shortLabel: 'Luyện tập',
+      defaultTimerSeconds: 20,
+      questions: [
+        {
+          q: 'Tên biến nào sau đây HỢP LỆ trong Python?',
+          opts: ['10Tin', 'ho ten', 'diem_TB', 'tong%1'],
+          ans: 2,
+          explain:
+            'diem_TB chỉ gồm chữ cái tiếng Anh, dấu gạch dưới _, không bắt đầu bằng số và không có kí tự đặc biệt.',
+          shell: ['diem_TB = 9.5', 'diem_TB']
+        },
+        {
+          q: 'Giá trị của biểu thức 17 // 5 + 17 % 5 là bao nhiêu?',
+          opts: ['5.4', '5', '6', '7'],
+          ans: 1,
+          explain: '17 // 5 = 3 (thương nguyên) và 17 % 5 = 2 (số dư), nên 3 + 2 = 5.',
+          shell: ['17 // 5', '17 % 5', '17 // 5 + 17 % 5']
+        },
+        {
+          q: 'Thực hiện lệnh s = "10" * 2 + "A3" cho kết quả s là?',
+          opts: ['"20A3"', '"1010A3"', 'Báo lỗi', '"102A3"'],
+          ans: 1,
+          explain: 'Phép * ưu tiên hơn +: "10" * 2 = "1010", sau đó nối với "A3" thành "1010A3".',
+          shell: ['s = "10" * 2 + "A3"', 's']
+        },
+        {
+          q: 'Sau x, y = 10, 7 và x, y = y, x thì giá trị x, y là?',
+          opts: ['10, 7', '7, 7', '7, 10', '10, 10'],
+          ans: 2,
+          explain: 'Gán đồng thời tính vế phải (7, 10) trước rồi gán vào x, y nên hoán đổi được giá trị hai biến.',
+          shell: ['x, y = 10, 7', 'x, y = y, x', 'x, y']
+        },
+        {
+          q: 'Với a, b = 10, 3, lệnh Python nào viết ĐÚNG cho biểu thức (a + b)² + (a − b) × 10?',
+          opts: [
+            'kq = (a + b)^2 + (a - b) * 10',
+            'kq = (a + b)**2 + (a - b)10',
+            'kq = (a + b)**2 + (a - b) * 10',
+            'kq = [a + b]**2 + (a - b) * 10'
+          ],
+          ans: 2,
+          explain:
+            'Lũy thừa dùng **, phép nhân bắt buộc ghi *, chỉ dùng ngoặc tròn (). Kết quả: 13**2 + 7*10 = 169 + 70 = 239.',
+          shell: ['a, b = 10, 3', 'kq = (a + b)**2 + (a - b) * 10', 'kq'],
+          codeOptions: true
+        }
+      ]
     },
-    {
-      q: 'Giá trị của 17 // 5 + 17 % 5 là?',
-      opts: ['5.4', '5', '6', '7'],
-      ans: 1,
-      explain: 'B: 3 + 2 = 5.',
-      shell: ['17 // 5', '17 % 5', '17 // 5 + 17 % 5']
-    },
-    {
-      q: 'Kết quả của s = "10" * 2 + "A3"?',
-      opts: ['"20A3"', '"1010A3"', 'Lỗi', '"102A3"'],
-      ans: 1,
-      explain: 'B: * trước + nên ra "1010A3".',
-      shell: ['s = "10" * 2 + "A3"', 's']
-    },
-    {
-      q: 'Sau x, y = 10, 7 và x, y = y, x?',
-      opts: ['10, 7', '7, 7', '7, 10', '10, 10'],
-      ans: 2,
-      explain: 'C: Hoán đổi đồng thời ra 7, 10.',
-      shell: ['x, y = 10, 7', 'x, y = y, x', 'print(x, y)']
+    application: {
+      id: 'application',
+      slideKey: 'time',
+      title: 'Hoạt động 4: Vận dụng – Quy đổi 684500 giây',
+      shortLabel: 'Vận dụng',
+      contextBanner:
+        'Bài toán: Đổi ss = 684500 giây sang ngày, giờ, phút, giây  (1 ngày = 86400s | 1 giờ = 3600s | 1 phút = 60s)',
+      defaultTimerSeconds: 25,
+      questions: [
+        {
+          q: 'Câu lệnh nào tính ĐÚNG số ngày nguyên từ ss = 684500 giây?',
+          opts: [
+            'ngay = ss / 86400',
+            'ngay = ss // 86400',
+            'ngay = ss % 86400',
+            'ngay = 86400 // ss'
+          ],
+          ans: 1,
+          explain: 'Chia lấy thương nguyên //: 684500 // 86400 = 7 ngày (còn dư 79700 giây).',
+          shell: ['ss = 684500', 'ngay = ss // 86400', 'du_ngay = ss % 86400', 'ngay, du_ngay'],
+          codeOptions: true
+        },
+        {
+          q: 'Phần giây dư sau khi tách ngày là (ss % 86400). Lệnh nào tính ĐÚNG số giờ?',
+          opts: [
+            'gio = (ss // 86400) // 3600',
+            'gio = (ss % 86400) % 3600',
+            'gio = (ss % 86400) // 3600',
+            'gio = ss // 3600'
+          ],
+          ans: 2,
+          explain: 'Lấy phần dư 79700 chia nguyên cho 3600: 79700 // 3600 = 22 giờ (còn dư 500 giây).',
+          shell: ['ss = 684500', 'gio = (ss % 86400) // 3600', 'du_gio = (ss % 86400) % 3600', 'gio, du_gio'],
+          codeOptions: true
+        },
+        {
+          q: 'Phần dư cuối còn 500 giây. Cặp lệnh nào tính ĐÚNG số phút và số giây lẻ?',
+          opts: [
+            'phut = 500 // 60 ; giay = 500 % 60',
+            'phut = 500 % 60 ; giay = 500 // 60',
+            'phut = 500 / 60 ; giay = 500 % 60',
+            'phut = 500 // 60 ; giay = 500 / 60'
+          ],
+          ans: 0,
+          explain:
+            '500 // 60 = 8 phút, 500 % 60 = 20 giây -> Kết quả trọn vẹn: 684500 giây = 7 ngày 22 giờ 8 phút 20 giây.',
+          shell: [
+            'ss = 684500',
+            'ngay = ss // 86400',
+            'gio = (ss % 86400) // 3600',
+            'phut = ((ss % 86400) % 3600) // 60',
+            'giay = ((ss % 86400) % 3600) % 60',
+            'ngay, gio, phut, giay'
+          ],
+          codeOptions: true
+        }
+      ]
     }
-  ] as QuizQuestionItem[],
-
-  timeConversionLines: [
-    'ss = 684500',
-    'ngay = ss // 86400',
-    'gio = (ss % 86400) // 3600',
-    'phut = ((ss % 86400) % 3600) // 60',
-    'giay = ((ss % 86400) % 3600) % 60'
-  ],
+  } as Record<QuizGroupId, QuizGroupConfig>,
 
   slides: [
     { key: 'cover', title: 'Trang bìa', steps: 0, timer: 2700, label: 'Toàn tiết' },
@@ -526,34 +612,19 @@ export const DECK_CONFIG = {
     },
     {
       key: 'quiz',
-      title: 'Luyện tập (1/2): Trắc nghiệm A/B/C/D',
-      steps: 7,
-      timer: 15,
-      label: 'Phản xạ 15s',
-      shellSnippets: ['diem_TB = 9.5', '17 // 5 + 17 % 5', 's = "10" * 2 + "A3"', 's', 'x, y = 10, 7; x, y = y, x', 'print(x, y)']
-    },
-    {
-      key: 'math-morph',
-      title: 'Luyện tập (2/2): Toán → Python',
-      steps: 4,
-      timer: 180,
-      label: 'Chuyển công thức',
-      shellSnippets: ['a, b = 10, 3', 'kq = (a + b) ** 2 + (a - b) * 10', 'kq']
+      title: 'HĐ 3: Luyện tập (5 câu A/B/C/D – Webcam)',
+      steps: 9,
+      timer: 20,
+      label: 'Luyện tập 20s',
+      shellSnippets: ['diem_TB = 9.5', 'diem_TB']
     },
     {
       key: 'time',
-      title: 'Vận dụng: Quy đổi 684500 giây',
+      title: 'HĐ 4: Vận dụng – Quy đổi 684500s (3 câu)',
       steps: 5,
-      timer: 240,
-      label: 'Vận dụng',
-      shellSnippets: [
-        'ss = 684500',
-        'ngay = ss // 86400',
-        'gio = (ss % 86400) // 3600',
-        'phut = ((ss % 86400) % 3600) // 60',
-        'giay = ((ss % 86400) % 3600) % 60',
-        'print(ngay, "ngày", gio, "giờ", phut, "phút", giay, "giây")'
-      ]
+      timer: 25,
+      label: 'Vận dụng 25s',
+      shellSnippets: ['ss = 684500', 'ngay = ss // 86400', 'du_ngay = ss % 86400', 'ngay, du_ngay']
     },
     { key: 'summary', title: 'Tổng kết & Nhiệm vụ về nhà', steps: 0, timer: 60, label: 'Tổng kết 01:00' }
   ] as SlideMeta[]

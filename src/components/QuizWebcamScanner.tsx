@@ -11,6 +11,8 @@ interface CameraDeviceOption {
 }
 
 interface QuizWebcamScannerProps {
+  groupLabel?: string;
+  questionContext?: string;
   quizIdx: number;
   totalQuestions: number;
   question: QuizQuestionItem;
@@ -59,6 +61,8 @@ function drawRoundedRect(
 }
 
 export function QuizWebcamScanner({
+  groupLabel,
+  questionContext,
   quizIdx,
   totalQuestions,
   question,
@@ -475,9 +479,15 @@ export function QuizWebcamScanner({
       <video ref={videoRef} playsInline muted className="absolute w-px h-px opacity-0 pointer-events-none" />
 
       {/* Top Header Bar */}
-      <div className="px-6 md:px-10 py-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
+      <div className="px-6 md:px-10 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <span className="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-[#1D4ED8] text-base md:text-lg font-extrabold whitespace-nowrap">
+            {groupLabel
+              ? `${groupLabel} - Câu ${quizIdx + 1}/${totalQuestions}`
+              : `Câu ${quizIdx + 1}/${totalQuestions}`}
+          </span>
+
+          <div className="flex items-center gap-1.5">
             {Array.from({ length: totalQuestions }, (_, idx) => {
               const count = allQuestionCounts[idx] ?? 0;
               const active = idx === quizIdx;
@@ -486,7 +496,7 @@ export function QuizWebcamScanner({
                   key={idx}
                   type="button"
                   onClick={() => onSelectQuestion(idx)}
-                  className={`px-4 py-2 rounded-xl border text-base md:text-lg font-extrabold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-xl border text-sm md:text-base font-extrabold transition-colors ${
                     active
                       ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
                       : 'bg-slate-50 hover:bg-slate-100 border-slate-300 text-slate-700'
@@ -499,7 +509,7 @@ export function QuizWebcamScanner({
             })}
           </div>
           <span className="hidden md:inline-block h-7 w-px bg-slate-300" />
-          <p className="text-lg md:text-[26px] font-extrabold text-[#0F172A] leading-tight">
+          <p className="text-lg md:text-[24px] font-extrabold text-[#0F172A] leading-tight">
             {question.q}
           </p>
         </div>
@@ -512,6 +522,12 @@ export function QuizWebcamScanner({
           Đóng (Esc)
         </button>
       </div>
+
+      {questionContext && (
+        <div className="px-6 md:px-10 py-2 bg-[#F1F5F9] border-b border-slate-200 text-sm md:text-[20px] font-bold text-slate-800 shrink-0">
+          {questionContext}
+        </div>
+      )}
 
       {/* Main 62% / 38% Workspace */}
       <div className="flex-1 min-h-0 p-5 md:p-7 grid grid-cols-1 md:grid-cols-[62fr_38fr] gap-6">
