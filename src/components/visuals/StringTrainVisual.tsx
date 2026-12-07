@@ -24,11 +24,11 @@ export function StringTrainVisual({ step, setStep }: StringTrainVisualProps) {
   const band2Dimmed = step <= 1 && multOverride === null;
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col justify-center gap-8">
+    <div className="flex-1 min-h-0 flex flex-col justify-center gap-5">
       {/* Band 1: Concatenation (+) — ALWAYS keeps original expression visible */}
       <div
         onClick={() => setStep(joined ? 0 : 1)}
-        className={`cursor-pointer flex flex-col gap-4 pb-7 border-b border-slate-200 transition-opacity duration-200 ${
+        className={`cursor-pointer flex flex-col gap-3 pb-4 border-b border-slate-200 transition-opacity duration-200 ${
           band1Dimmed ? 'opacity-65 hover:opacity-100' : 'opacity-100'
         }`}
       >
@@ -91,7 +91,7 @@ export function StringTrainVisual({ step, setStep }: StringTrainVisualProps) {
 
       {/* Band 2: Repetition (*) with interactive multiplier buttons */}
       <div
-        className={`flex flex-col gap-4 transition-opacity duration-200 ${
+        className={`flex flex-col gap-3 transition-opacity duration-200 ${
           band2Dimmed ? 'opacity-45 hover:opacity-100' : 'opacity-100'
         }`}
       >
@@ -132,7 +132,7 @@ export function StringTrainVisual({ step, setStep }: StringTrainVisualProps) {
             if (multOverride !== null) setMultOverride(null);
             else setStep(step < 3 ? step + 1 : 0);
           }}
-          className="cursor-pointer flex items-center flex-wrap gap-3 font-mono text-[50px] [.mobile-stage_&]:text-[24px] font-extrabold min-h-[104px]"
+          className="cursor-pointer flex items-center flex-wrap gap-3 font-mono text-[50px] [.mobile-stage_&]:text-[24px] font-extrabold min-h-[86px]"
         >
           {!showExpanded ? (
             <div className="flex items-center flex-wrap gap-4">

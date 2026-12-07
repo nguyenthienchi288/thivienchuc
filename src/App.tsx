@@ -36,6 +36,7 @@ export default function App() {
   const [currentSlide, setCurrentSlide] = useState(1);
   const [currentStep, setCurrentStep] = useState(0);
   const [hudPinned, setHudPinned] = useState(!DECK_CONFIG.autoHideHud && DECK_CONFIG.hudHoverTrigger);
+  const [showNotebookFrame, setShowNotebookFrame] = useState(DECK_CONFIG.notebookFrameConfig.defaultVisible);
 
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [timerRemaining, setTimerRemaining] = useState(ACTIVE_SLIDES[0].timer);
@@ -273,6 +274,9 @@ export default function App() {
       } else if (e.key === 'm' || e.key === 'M') {
         e.preventDefault();
         setHudPinned((p) => !p);
+      } else if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setShowNotebookFrame((v) => !v);
       } else if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         toggleFullscreen();
@@ -298,7 +302,8 @@ export default function App() {
     timerRemaining,
     timerRunning,
     toggleTimer,
-    resetTimer
+    resetTimer,
+    showNotebookFrame
   };
 
   function renderSlide() {
@@ -353,6 +358,7 @@ export default function App() {
         milestoneLabel={milestoneLabel}
         soundEnabled={soundEnabled}
         shellOpen={shellOpen}
+        showNotebookFrame={showNotebookFrame}
         hasSlideSnippet={Boolean(slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0)}
         onPrevStep={prevStep}
         onNextStep={nextStep}
@@ -360,6 +366,7 @@ export default function App() {
         onToggleTimer={toggleTimer}
         onResetTimer={resetTimer}
         onToggleSound={() => setSoundEnabled((s) => !s)}
+        onToggleNotebookFrame={() => setShowNotebookFrame((v) => !v)}
         onToggleShell={() => setShellOpen((o) => !o)}
         onRunSlideSnippet={runCurrentSlideShell}
         onToggleFullscreen={toggleFullscreen}

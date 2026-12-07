@@ -115,6 +115,7 @@ export interface SlideProps {
   timerRunning: boolean;
   toggleTimer: () => void;
   resetTimer: () => void;
+  showNotebookFrame: boolean;
 }
 
 export const DECK_CONFIG = {
@@ -129,6 +130,18 @@ export const DECK_CONFIG = {
   showInlineWorksheetTimer: true,
   enableVisualAnimations: true,
   animationSpeed: 1,
+
+  notebookFrameConfig: {
+    defaultVisible: true,
+    badgeLabel: 'GHI BÀI',
+    assignBasicNote: 'Cú pháp: <biến> = <biểu thức>  (tính vế phải trước, gán vào vế trái)',
+    assignMultiNotes: {
+      parallel: 'Gán đồng thời: <v1>, <v2>, ... = <gt1>, <gt2>, ...  (số lượng hai vế bằng nhau)',
+      update: 'Dấu = là lệnh gán (cập nhật giá trị mới), khác dấu bằng Toán học'
+    },
+    stringsSummary:
+      'Phép nối (+): ghép hai xâu thành một xâu mới   |   Phép lặp (*): lặp xâu n lần (n <= 0 cho xâu rỗng "")'
+  },
 
   cover: {
     kicker: 'TIN HỌC 10  |  KẾT NỐI TRI THỨC',

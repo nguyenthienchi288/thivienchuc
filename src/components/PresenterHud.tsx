@@ -10,6 +10,7 @@ interface PresenterHudProps {
   milestoneLabel: string;
   soundEnabled: boolean;
   shellOpen: boolean;
+  showNotebookFrame: boolean;
   hasSlideSnippet: boolean;
   onPrevStep: () => void;
   onNextStep: () => void;
@@ -17,6 +18,7 @@ interface PresenterHudProps {
   onToggleTimer: () => void;
   onResetTimer: () => void;
   onToggleSound: () => void;
+  onToggleNotebookFrame: () => void;
   onToggleShell: () => void;
   onRunSlideSnippet: () => void;
   onToggleFullscreen: () => void;
@@ -37,6 +39,7 @@ export function PresenterHud({
   milestoneLabel,
   soundEnabled,
   shellOpen,
+  showNotebookFrame,
   hasSlideSnippet,
   onPrevStep,
   onNextStep,
@@ -44,6 +47,7 @@ export function PresenterHud({
   onToggleTimer,
   onResetTimer,
   onToggleSound,
+  onToggleNotebookFrame,
   onToggleShell,
   onRunSlideSnippet,
   onToggleFullscreen,
@@ -136,6 +140,18 @@ export function PresenterHud({
           className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold whitespace-nowrap shrink-0"
         >
           {soundEnabled ? 'Âm: Bật' : 'Âm: Tắt'}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleNotebookFrame}
+          className={`px-2 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
+            showNotebookFrame
+              ? 'bg-[#B45309] hover:bg-amber-600 border-amber-400 text-white'
+              : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-200'
+          }`}
+        >
+          {showNotebookFrame ? 'Ghi bài: Bật' : 'Ghi bài: Tắt'}
         </button>
 
         <span className="w-px h-5 bg-slate-700 shrink-0" />
