@@ -12,6 +12,9 @@ import { PresenterHud } from './components/PresenterHud';
 import { PythonShellDrawer, type ShellLogEntry } from './components/PythonShellDrawer';
 import { CardPrintModal } from './components/CardPrintModal';
 import { DeskScoreboardModal } from './components/WebcamQuizSlide';
+import { useMobilePortrait } from './mobile/useMobilePortrait';
+import { MobileApp } from './mobile/MobileApp';
+import { MOBILE_LABELS } from './mobile/mobileConfig';
 
 import { Slide01Cover } from './slides/Slide01Cover';
 import { Slide02Outline } from './slides/Slide02Outline';
@@ -59,6 +62,8 @@ export default function App() {
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [totalDesks, setTotalDesks] = useState(DECK_CONFIG.webcamQuizConfig.defaultTotalDesks);
   const [quizScanResults, setQuizScanResults] = useState<QuizScanResultsMap>({});
+  const mobileInfo = useMobilePortrait();
+  const [forceDesktopView, setForceDesktopView] = useState(false);
 
   const shellSessionRef = useRef<PySession>(createSession());
   const nextLogIdRef = useRef(1);
@@ -448,9 +453,82 @@ export default function App() {
     }
   }
 
+  const useMobileShell = mobileInfo.isMobilePortrait && !forceDesktopView;
+
+  if (useMobileShell) {
+    return (
+      <>
+        <div className="no-print">
+          <MobileApp
+            slides={ACTIVE_SLIDES}
+            currentSlide={currentSlide}
+            currentStep={currentStep}
+            setStep={setCurrentStep}
+            viewportHeight={mobileInfo.viewportHeight}
+            timerRemaining={timerRemaining}
+            timerRunning={timerRunning}
+            milestoneLabel={milestoneLabel}
+            soundEnabled={soundEnabled}
+            showNotebookFrame={showNotebookFrame}
+            shellOpen={shellOpen}
+            env={shellSessionRef.current.env}
+            shellLogs={shellLogs}
+            hasSlideSnippet={Boolean(currentSlideSnippets && currentSlideSnippets.length > 0)}
+            scannerOpen={scannerOpen}
+            scoreboardOpen={scoreboardOpen}
+            totalDesks={totalDesks}
+            quizScanResults={quizScanResults}
+            onPrevStep={prevStep}
+            onNextStep={nextStep}
+            onSelectSlide={(id) => goToSlide(id, 0)}
+            onJumpSlideByKey={goToSlideByKey}
+            onStartTimer={startTimer}
+            onToggleTimer={toggleTimer}
+            onResetTimer={resetTimer}
+            onToggleSound={() => setSoundEnabled((s) => !s)}
+            onToggleNotebookFrame={() => setShowNotebookFrame((v) => !v)}
+            onOpenShell={() => setShellOpen(true)}
+            onCloseShell={() => setShellOpen(false)}
+            onSubmitShellCommand={submitShellCommand}
+            onRunShellLines={runShellLines}
+            onRunCurrentSlideShell={runCurrentSlideShell}
+            onResetShellEnv={resetShellEnv}
+            onClearShellLogs={clearShellLogs}
+            onOpenScanner={() => setScannerOpen(true)}
+            onCloseScanner={() => setScannerOpen(false)}
+            onOpenScoreboard={() => setScoreboardOpen(true)}
+            onCloseScoreboard={() => setScoreboardOpen(false)}
+            onOpenPrintModal={() => setPrintModalOpen(true)}
+            onChangeTotalDesks={setTotalDesks}
+            onUpdateQuizScanResults={handleUpdateQuizScanResults}
+            onClearQuizScanResults={handleClearQuizScanResults}
+            onClearAllQuizScanResults={handleClearAllQuizScanResults}
+            onSwitchToDesktop={() => setForceDesktopView(true)}
+          />
+        </div>
+
+        <CardPrintModal
+          open={printModalOpen}
+          defaultTotalDesks={totalDesks}
+          onClose={() => setPrintModalOpen(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <div className="no-print">
+        {mobileInfo.isMobilePortrait && forceDesktopView && (
+          <button
+            type="button"
+            onClick={() => setForceDesktopView(false)}
+            className="fixed top-2 left-2 z-50 px-3 py-1.5 rounded-lg bg-slate-900/90 text-white border border-slate-600 text-xs font-extrabold shadow-lg"
+          >
+            {MOBILE_LABELS.backToMobileBtn}
+          </button>
+        )}
+
         <SlideStage
           currentSlide={currentSlide}
           totalSlides={ACTIVE_SLIDES.length}
