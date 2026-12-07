@@ -52,6 +52,7 @@ export function SlideStage({
 
   const progressPct = ((currentSlide / totalSlides) * 100).toFixed(2);
   const pageLabel = `${String(currentSlide).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+  const versionTag = `v${__APP_VERSION__} · ${__APP_COMMIT__}`;
 
   if (isMobile) {
     return (
@@ -59,7 +60,12 @@ export function SlideStage({
         <div className="flex-1 flex flex-col justify-center gap-6">{children}</div>
         {DECK_CONFIG.showSlideNumber && (
           <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-sm font-bold text-slate-500 tabular-nums">
-            <span>{pageLabel}</span>
+            <div className="flex items-center gap-2">
+              <span>{pageLabel}</span>
+              <span className="font-mono text-[11px] font-semibold text-slate-400">
+                {versionTag}
+              </span>
+            </div>
             <div className="flex items-center gap-3">
               {totalSteps > 0 && (
                 <span>
@@ -95,6 +101,11 @@ export function SlideStage({
       >
         <div className="w-full h-full px-20 pt-14 pb-16 flex flex-col justify-between">
           {children}
+        </div>
+
+        {/* Bottom-left subtle version + commit badge */}
+        <div className="absolute bottom-5 left-14 pointer-events-none select-none z-10 font-mono text-[15px] font-semibold text-slate-400/80 tabular-nums whitespace-nowrap">
+          {versionTag}
         </div>
 
         {/* Bottom-right page number, step dots & subtle manual HUD Menu trigger */}

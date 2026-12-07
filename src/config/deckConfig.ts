@@ -25,6 +25,9 @@ export type SlideKey =
   | 'time'
   | 'summary';
 
+export type QuizAnswerLetter = 'A' | 'B' | 'C' | 'D';
+export type PrintLayoutMode = 'a5-2up' | 'a4-1up';
+
 export interface SlideMilestone {
   at: number;
   text: string;
@@ -141,6 +144,16 @@ export const DECK_CONFIG = {
     },
     stringsSummary:
       'Phép nối (+): ghép hai xâu thành một xâu mới   |   Phép lặp (*): lặp xâu n lần (n <= 0 cho xâu rỗng "")'
+  },
+
+  webcamQuizConfig: {
+    enabled: true,
+    defaultTotalDesks: 24,
+    maxDesks: 40,
+    confirmFrames: 3,
+    dictionaryName: 'ARUCO_4X4_1000',
+    hideChoicesWhileScanning: true,
+    defaultPrintLayout: 'a5-2up' as PrintLayoutMode
   },
 
   cover: {

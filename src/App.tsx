@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DECK_CONFIG, getActiveSlides, type SlideKey } from './config/deckConfig';
+import { DECK_CONFIG, getActiveSlides, type QuizAnswerLetter, type SlideKey } from './config/deckConfig';
 import { createSession, runCode, type PySession } from './engine/pyShellEngine';
 import { SlideStage } from './components/SlideStage';
 import { PresenterHud } from './components/PresenterHud';
 import { PythonShellDrawer, type ShellLogEntry } from './components/PythonShellDrawer';
+import { CardPrintModal } from './components/CardPrintModal';
 
 import { Slide01Cover } from './slides/Slide01Cover';
 import { Slide02Outline } from './slides/Slide02Outline';
@@ -46,6 +47,13 @@ export default function App() {
   const [shellOpen, setShellOpen] = useState(false);
   const [shellLogs, setShellLogs] = useState<ShellLogEntry[]>([]);
   const [, setEnvTick] = useState(0);
+
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
+  const [totalDesks, setTotalDesks] = useState(DECK_CONFIG.webcamQuizConfig.defaultTotalDesks);
+  const [quizScanResults, setQuizScanResults] = useState<
+    Record<number, Record<number, QuizAnswerLetter>>
+  >({});
 
   const shellSessionRef = useRef<PySession>(createSession());
   const nextLogIdRef = useRef(1);
@@ -112,6 +120,7 @@ export default function App() {
     const clamped = Math.max(1, Math.min(ACTIVE_SLIDES.length, target));
     const meta = ACTIVE_SLIDES[clamped - 1];
     setTimerRunning(false);
+    setScannerOpen(false);
     setCurrentSlide(clamped);
     setCurrentStep(Math.max(0, Math.min(meta.steps, startStep)));
     setTimerRemaining(meta.timer);
@@ -225,6 +234,21 @@ export default function App() {
     setShellLogs([]);
   }, []);
 
+  const handleUpdateQuizScanResults = useCallback(
+    (quizIdx: number, next: Record<number, QuizAnswerLetter>) => {
+      setQuizScanResults((prev) => ({ ...prev, [quizIdx]: next }));
+    },
+    []
+  );
+
+  const handleClearQuizScanResults = useCallback((quizIdx: number) => {
+    setQuizScanResults((prev) => {
+      const copy = { ...prev };
+      delete copy[quizIdx];
+      return copy;
+    });
+  }, []);
+
   useEffect(() => {
     function handleDocClick(e: MouseEvent) {
       const target = e.target as HTMLElement | null;
@@ -246,12 +270,33 @@ export default function App() {
           active.isContentEditable);
 
       if (e.key === 'Escape') {
-        if (shellOpen) setShellOpen(false);
+        if (printModalOpen) setPrintModalOpen(false);
+        else if (scannerOpen) setScannerOpen(false);
+        else if (shellOpen) setShellOpen(false);
         else if (hudPinned) setHudPinned(false);
         return;
       }
 
       if (isTyping) return;
+
+      if (
+        (e.key === 'w' || e.key === 'W') &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        slideMeta.key === 'quiz' &&
+        DECK_CONFIG.webcamQuizConfig.enabled &&
+        !printModalOpen
+      ) {
+        e.preventDefault();
+        setScannerOpen((v) => !v);
+        return;
+      }
+
+      // Pause slide navigation shortcuts while webcam scanner or print modal is open
+      if (scannerOpen || printModalOpen) {
+        return;
+      }
 
       if (e.key === 'ArrowRight' || e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
@@ -285,7 +330,19 @@ export default function App() {
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [shellOpen, hudPinned, nextStep, prevStep, goToSlide, currentSlide, runCurrentSlideShell, toggleFullscreen]);
+  }, [
+    printModalOpen,
+    scannerOpen,
+    shellOpen,
+    hudPinned,
+    slideMeta.key,
+    nextStep,
+    prevStep,
+    goToSlide,
+    currentSlide,
+    runCurrentSlideShell,
+    toggleFullscreen
+  ]);
 
   let milestoneLabel = customTimerLabel ?? slideMeta.label;
   if (!customTimerLabel && slideMeta.milestones) {
@@ -329,7 +386,21 @@ export default function App() {
       case 'priority':       return <Slide17Priority {...slideProps} />;
       case 'strings':        return <Slide18Strings {...slideProps} />;
       case 'ex2-expr':       return <Slide19Exercise2Expr {...slideProps} />;
-      case 'quiz':           return <Slide20Quiz {...slideProps} />;
+      case 'quiz':
+        return (
+          <Slide20Quiz
+            {...slideProps}
+            scannerOpen={scannerOpen}
+            onOpenScanner={() => setScannerOpen(true)}
+            onCloseScanner={() => setScannerOpen(false)}
+            onOpenPrintModal={() => setPrintModalOpen(true)}
+            totalDesks={totalDesks}
+            onChangeTotalDesks={setTotalDesks}
+            quizScanResults={quizScanResults}
+            onUpdateQuizScanResults={handleUpdateQuizScanResults}
+            onClearQuizScanResults={handleClearQuizScanResults}
+          />
+        );
       case 'math-morph':     return <Slide21MathMorph {...slideProps} />;
       case 'time':           return <Slide22TimeConversion {...slideProps} />;
       case 'summary':        return <Slide23SummaryHomework />;
@@ -339,49 +410,59 @@ export default function App() {
 
   return (
     <>
-      <SlideStage
-        currentSlide={currentSlide}
-        totalSlides={ACTIVE_SLIDES.length}
-        currentStep={currentStep}
-        totalSteps={slideMeta.steps}
-        onToggleHud={() => setHudPinned((p) => !p)}
-      >
-        {renderSlide()}
-      </SlideStage>
+      <div className="no-print">
+        <SlideStage
+          currentSlide={currentSlide}
+          totalSlides={ACTIVE_SLIDES.length}
+          currentStep={currentStep}
+          totalSteps={slideMeta.steps}
+          onToggleHud={() => setHudPinned((p) => !p)}
+        >
+          {renderSlide()}
+        </SlideStage>
 
-      <PresenterHud
-        slides={ACTIVE_SLIDES}
-        currentSlide={currentSlide}
-        pinned={hudPinned}
-        timerRemaining={timerRemaining}
-        timerRunning={timerRunning}
-        milestoneLabel={milestoneLabel}
-        soundEnabled={soundEnabled}
-        shellOpen={shellOpen}
-        showNotebookFrame={showNotebookFrame}
-        hasSlideSnippet={Boolean(slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0)}
-        onPrevStep={prevStep}
-        onNextStep={nextStep}
-        onSelectSlide={(id) => goToSlide(id, 0)}
-        onToggleTimer={toggleTimer}
-        onResetTimer={resetTimer}
-        onToggleSound={() => setSoundEnabled((s) => !s)}
-        onToggleNotebookFrame={() => setShowNotebookFrame((v) => !v)}
-        onToggleShell={() => setShellOpen((o) => !o)}
-        onRunSlideSnippet={runCurrentSlideShell}
-        onToggleFullscreen={toggleFullscreen}
-        onTogglePin={() => setHudPinned((p) => !p)}
-      />
+        <PresenterHud
+          slides={ACTIVE_SLIDES}
+          currentSlide={currentSlide}
+          pinned={hudPinned}
+          timerRemaining={timerRemaining}
+          timerRunning={timerRunning}
+          milestoneLabel={milestoneLabel}
+          soundEnabled={soundEnabled}
+          shellOpen={shellOpen}
+          printModalOpen={printModalOpen}
+          showNotebookFrame={showNotebookFrame}
+          hasSlideSnippet={Boolean(slideMeta.shellSnippets && slideMeta.shellSnippets.length > 0)}
+          onPrevStep={prevStep}
+          onNextStep={nextStep}
+          onSelectSlide={(id) => goToSlide(id, 0)}
+          onToggleTimer={toggleTimer}
+          onResetTimer={resetTimer}
+          onToggleSound={() => setSoundEnabled((s) => !s)}
+          onToggleNotebookFrame={() => setShowNotebookFrame((v) => !v)}
+          onToggleShell={() => setShellOpen((o) => !o)}
+          onOpenPrintModal={() => setPrintModalOpen(true)}
+          onRunSlideSnippet={runCurrentSlideShell}
+          onToggleFullscreen={toggleFullscreen}
+          onTogglePin={() => setHudPinned((p) => !p)}
+        />
 
-      <PythonShellDrawer
-        open={shellOpen}
-        env={shellSessionRef.current.env}
-        logs={shellLogs}
-        onClose={() => setShellOpen(false)}
-        onSubmitCommand={submitShellCommand}
-        onRunLines={runShellLines}
-        onResetEnv={resetShellEnv}
-        onClearLogs={clearShellLogs}
+        <PythonShellDrawer
+          open={shellOpen}
+          env={shellSessionRef.current.env}
+          logs={shellLogs}
+          onClose={() => setShellOpen(false)}
+          onSubmitCommand={submitShellCommand}
+          onRunLines={runShellLines}
+          onResetEnv={resetShellEnv}
+          onClearLogs={clearShellLogs}
+        />
+      </div>
+
+      <CardPrintModal
+        open={printModalOpen}
+        defaultTotalDesks={totalDesks}
+        onClose={() => setPrintModalOpen(false)}
       />
     </>
   );

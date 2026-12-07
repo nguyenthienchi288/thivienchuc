@@ -10,6 +10,7 @@ interface PresenterHudProps {
   milestoneLabel: string;
   soundEnabled: boolean;
   shellOpen: boolean;
+  printModalOpen: boolean;
   showNotebookFrame: boolean;
   hasSlideSnippet: boolean;
   onPrevStep: () => void;
@@ -20,6 +21,7 @@ interface PresenterHudProps {
   onToggleSound: () => void;
   onToggleNotebookFrame: () => void;
   onToggleShell: () => void;
+  onOpenPrintModal: () => void;
   onRunSlideSnippet: () => void;
   onToggleFullscreen: () => void;
   onTogglePin: () => void;
@@ -39,6 +41,7 @@ export function PresenterHud({
   milestoneLabel,
   soundEnabled,
   shellOpen,
+  printModalOpen,
   showNotebookFrame,
   hasSlideSnippet,
   onPrevStep,
@@ -49,6 +52,7 @@ export function PresenterHud({
   onToggleSound,
   onToggleNotebookFrame,
   onToggleShell,
+  onOpenPrintModal,
   onRunSlideSnippet,
   onToggleFullscreen,
   onTogglePin
@@ -66,7 +70,7 @@ export function PresenterHud({
         }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
         style={{ pointerEvents: visible ? 'auto' : 'none' }}
-        className="max-w-[calc(100vw-24px)] h-[50px] max-h-[54px] bg-slate-900/95 text-slate-50 border border-slate-700 rounded-xl px-3 py-1.5 shadow-2xl flex flex-nowrap items-center gap-2 whitespace-nowrap overflow-x-auto"
+        className="max-w-[calc(100vw-24px)] h-[50px] max-h-[54px] bg-slate-900/95 text-slate-50 border border-slate-700 rounded-xl px-2.5 py-1.5 shadow-2xl flex flex-nowrap items-center gap-1.5 whitespace-nowrap overflow-x-auto"
       >
         <button
           type="button"
@@ -83,7 +87,7 @@ export function PresenterHud({
             onSelectSlide(Number(e.target.value));
             e.currentTarget.blur();
           }}
-          className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-50 max-w-[210px] truncate shrink-0"
+          className="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold text-slate-50 max-w-[180px] truncate shrink-0"
         >
           {slides.map((s) => (
             <option key={s.key} value={s.id}>
@@ -172,13 +176,25 @@ export function PresenterHud({
         <button
           type="button"
           onClick={onToggleShell}
-          className={`px-2.5 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
+          className={`px-2 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
             shellOpen
               ? 'bg-blue-700 border-blue-400 text-white'
               : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'
           }`}
         >
           Shell (P)
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenPrintModal}
+          className={`px-2 py-1 rounded-lg border text-xs font-bold whitespace-nowrap shrink-0 ${
+            printModalOpen
+              ? 'bg-blue-700 border-blue-400 text-white'
+              : 'bg-slate-800 hover:bg-slate-700 border-slate-600 text-slate-100'
+          }`}
+        >
+          In thẻ
         </button>
 
         <button
